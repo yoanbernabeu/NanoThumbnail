@@ -20,6 +20,7 @@ import { useApplyTheme } from './hooks/use-theme';
 import { useMediaQuery } from './hooks/use-media-query';
 import { useWorkspace } from './stores/workspace';
 import { useUI } from './stores/ui';
+import { useEditor } from './stores/editor';
 import { useSettings } from './stores/settings';
 import { migrateFromV1 } from './lib/migrate';
 import { requestPersistence } from './lib/db';
@@ -82,7 +83,12 @@ export default function App() {
         const ws = useWorkspace.getState();
         if (e.key === 'f') ws.setView(ws.view === 'feed' ? 'image' : 'feed');
         else if (e.key === 'z') ws.setSafeZones(!ws.safeZones);
-        else if (e.key === 'm' && ws.selectedId) ws.setMaskMode(!ws.maskMode);
+        else if (e.key === 'm' && ws.selectedId) {
+          // Layered images: the brush only makes sense on a selected image layer.
+          const gen = ws.generations.find((g) => g.id === ws.selectedId);
+          const layer = gen?.doc?.layers.find((l) => l.id === useEditor.getState().layerId);
+          if (!gen?.doc || layer?.kind === 'image' || ws.maskMode) ws.setMaskMode(!ws.maskMode);
+        }
         else if (e.key === 'Escape' && ws.maskMode) ws.setMaskMode(false);
       }
     };

@@ -17,6 +17,7 @@ const OPEN_STUDIO: ToolDef = {
 
 const INSTRUCTIONS = `NanoThumbnail is a YouTube thumbnail studio running in the user's browser (Google Nano Banana models, the user's own API key). These tools drive it live: the user watches every change.
 Typical flow: get_state → (new_project) → set_brief / suggest_concepts → generate → view/score_thumbnail → edit_thumbnail (one change at a time) → rank_thumbnails → export_thumbnail.
+Layered thumbnails (nano-banana-3 with layered: true, or make_editable on a flat image) have editable layers: get_layers, then update_layer for any text/color/position change (instant, free) and edit_layer / regenerate_background / add_element only for image changes.
 Generations cost the user API credits: prefer count 1-2 while exploring and ask before large batches. If a tool says the studio is not connected, call open_studio.`;
 
 function text(value: string, isError = false): CallToolResult {

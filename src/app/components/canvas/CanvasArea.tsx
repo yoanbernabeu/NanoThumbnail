@@ -37,6 +37,7 @@ import { MOD } from '../TopBar';
 import { useBlobUrl } from '../../hooks/use-blob-url';
 import { fit, useElementSize } from '../../hooks/use-element-size';
 import { selectedGeneration, useWorkspace, type Job, type ViewMode } from '../../stores/workspace';
+import { useSelectedLayer } from '../../stores/editor';
 import { downloadForYouTube } from '../../lib/exporting';
 import { downloadBlob, extensionFor } from '../../lib/images';
 import { useT } from '../../i18n';
@@ -200,6 +201,9 @@ export function CanvasArea({ onDescribeRegion }: { onDescribeRegion?: () => void
   const [brushSize, setBrushSize] = useState(0.05);
   const [clearSignal, setClearSignal] = useState(0);
   const running = ws.jobs.filter((j) => j.status === 'running' && j.kind === 'generate').length;
+  const layer = useSelectedLayer();
+  // On a layered image the brush marks a zone of the selected image layer.
+  const canMask = !!gen && (!gen.doc || layer?.kind === 'image');
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col bg-canvas">
@@ -226,7 +230,7 @@ export function CanvasArea({ onDescribeRegion }: { onDescribeRegion?: () => void
                 <ScanLine />
               </Toggle>
             </IconTip>
-            {!gen.doc && (
+            {canMask && (
               <IconTip label={`${t('canvas.maskTool')} (M)`}>
                 <Toggle size="sm" pressed={ws.maskMode} onPressedChange={ws.setMaskMode} aria-label={t('canvas.maskTool')}>
                   <Wand2 />
@@ -282,7 +286,10 @@ export function CanvasArea({ onDescribeRegion }: { onDescribeRegion?: () => void
           <FeedPreview generation={gen} />
         ) : gen?.doc ? (
           <Suspense fallback={<ImageView gen={gen} tool={tool} brushSize={brushSize} clearSignal={clearSignal} />}>
-            <LayerStage gen={gen as Generation & { doc: NonNullable<Generation['doc']> }} />
+            <LayerStage
+              gen={gen as Generation & { doc: NonNullable<Generation['doc']> }}
+              mask={ws.maskMode ? { tool, brushSize, clearSignal } : undefined}
+            />
           </Suspense>
         ) : gen ? (
           <ImageView gen={gen} tool={tool} brushSize={brushSize} clearSignal={clearSignal} />

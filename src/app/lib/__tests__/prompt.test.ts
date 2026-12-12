@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildBackgroundPrompt,
   buildEditPrompt,
+  buildElementPrompt,
+  buildLayerEditPrompt,
+  buildLayeredEditPrompt,
+  buildLayerRegionEditPrompt,
   buildGenerationPrompt,
   buildLayeredDecomposePrompt,
   buildLayeredGenerationPrompt,
@@ -136,5 +141,69 @@ describe('layered prompts (Nano Banana 3)', () => {
     expect(p).toContain('filling in naturally what was hidden');
     expect(p).toContain('<text>');
     expect(p).toContain('Bebas Neue (400)');
+  });
+});
+
+describe('per-layer prompts (layered editor)', () => {
+  it('edits one layer: thumbnail as context, layer alone, cut-out back at the same framing', () => {
+    const p = buildLayerEditPrompt('Host', 'Make him smile');
+    expect(p).toContain('Image 1 is a YouTube thumbnail, for context only');
+    expect(p).toContain('Image 2 is one element of it, "Host", isolated on a transparent background');
+    expect(p).toContain('to that element only: Make him smile');
+    expect(p).toContain('fully transparent background');
+    expect(p).toContain('same position and same scale within the frame');
+    expect(p).toContain('no background, no other people or objects, no text');
+    expect(p).not.toContain('Other attached images');
+  });
+
+  it('numbers persona photos after the two fixed images', () => {
+    const roles = [{ kind: 'persona' as const, name: 'Alex' }, { kind: 'persona' as const, name: 'Alex' }];
+    expect(buildLayerEditPrompt('Host', 'x', roles)).toContain('- Images 3–4: photos of Alex');
+    expect(buildLayerRegionEditPrompt('Host', 'x', roles)).toContain('- Images 3–4: photos of Alex');
+  });
+
+  it('region edits on a layer use image 1 only as a location guide', () => {
+    const p = buildLayerRegionEditPrompt('Laptop', 'add a sticker');
+    expect(p).toContain('magenta overlay that only marks WHERE to edit');
+    expect(p).toContain('Edit image 2 only inside the area marked in image 1: add a sticker');
+    expect(p).toContain('same canvas framing as image 2');
+    expect(p).toContain('Do not use magenta');
+  });
+
+  it('background plates exclude the named foreground and any text', () => {
+    const p = buildBackgroundPrompt('a neon city at night', ['Host', 'Laptop']);
+    expect(p).toContain('Image 2 is its background plate alone');
+    expect(p).toContain('a neon city at night');
+    expect(p).toContain('("Host", "Laptop")');
+    expect(p).toContain('without any text');
+    expect(p).toContain('same lighting direction');
+  });
+
+  it('an empty background instruction refreshes in the same spirit', () => {
+    const p = buildBackgroundPrompt('  ', [], false);
+    expect(p).toContain('refresh it in the same spirit');
+    expect(p).not.toContain('Image 2');
+    expect(p).toContain('without any foreground subject');
+  });
+
+  it('new elements use the thumbnail as a style reference only', () => {
+    const p = buildElementPrompt('a golden trophy');
+    expect(p).toContain('single isolated element for a YouTube thumbnail: a golden trophy');
+    expect(p).toContain('style reference only');
+    expect(p).toContain('do not copy its content');
+    expect(p).toContain('even transparent margin');
+    expect(p).toContain('no drop shadow');
+  });
+
+  it('a layered edit applies the instruction, then the decompose layering rules', () => {
+    const p = buildLayeredEditPrompt('Make the background red');
+    expect(p).toContain('Using image 1 (the current thumbnail), make the background red');
+    expect(p).toContain('Change only what this instruction asks for');
+    expect(p).toContain('layered SVG');
+    expect(p).toContain('"layer-background"');
+    expect(p).toContain('one <text> element per line');
+    expect(p).toContain('Bebas Neue (400)');
+    expect(p).not.toContain('add no <text> elements');
+    expect(buildLayeredEditPrompt('x', [{ kind: 'persona', name: 'Alex' }])).toContain('- Image 2: photos of Alex');
   });
 });

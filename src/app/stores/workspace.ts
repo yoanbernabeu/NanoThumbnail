@@ -16,6 +16,7 @@ import { explainError } from '../lib/errors';
 import { findStyle } from '../lib/styles';
 import { scoreThumbnail, rankThumbnails, type Ranking } from '../lib/ai';
 import { FLATTEN_RATIO, type LayerDoc } from '../lib/layers/types';
+import type { LayerAiContext } from '../lib/layers/layer-ai';
 import type { BrandKit, Generation, GenerationKind, GenerationParams, LibraryImage, Persona, Project, RefImage, RefSource, Score } from '../lib/types';
 import { useSettings } from './settings';
 import { t } from '../i18n';
@@ -101,6 +102,16 @@ interface WorkspaceState {
   edit: (instruction: string, opts?: { mask?: HTMLCanvasElement }) => Promise<Outcome<Generation>[]>;
   /** Decompose a flat image into editable layers (Nano Banana 3, Gemini key needed), as a new version. */
   makeEditable: (id: string) => Promise<Outcome<Generation>>;
+  // AI on one layer (Nano Banana 3, Gemini key). All act on the selected layered
+  // thumbnail and create a new version, so manual work is never overwritten.
+  editLayer: (layerId: string, instruction: string, opts?: { mask?: HTMLCanvasElement }) => Promise<Outcome<Generation>>;
+  regenerateBackground: (instruction: string) => Promise<Outcome<Generation>>;
+  addElement: (description: string) => Promise<Outcome<Generation>>;
+  upscaleLayer: (layerId: string) => Promise<Outcome<Generation>>;
+  /** Whole-thumbnail edit that comes back as layers. */
+  editLayered: (instruction: string) => Promise<Outcome<Generation>>;
+  /** Alternative title texts (same line count) or a translation; applied by the editor, in place. */
+  suggestTitles: (layerId: string, opts?: { translateTo?: 'en' | 'fr' }) => Promise<Outcome<string[][]>>;
   cancelJob: (id: string) => void;
   dismissJob: (id: string) => void;
   cancelAll: () => void;
@@ -323,6 +334,106 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     }
   }
 
+  function geminiKey(): string | null {
+    const key = useSettings.getState().keys.gemini;
+    if (!key) {
+      toast.error(t('layers.needGeminiKey'));
+      window.dispatchEvent(new CustomEvent('nt:open-settings'));
+      return null;
+    }
+    return key;
+  }
+
+  /**
+   * Run an AI operation on the selected layered thumbnail and save the result
+   * as a new version (selected when it lands, with `selectLayerId` picked).
+   */
+  async function layerJob(
+    prompt: string,
+    produce: (ctx: LayerAiContext, doc: LayerDoc) => Promise<{ doc: LayerDoc; selectLayerId?: string }>,
+  ): Promise<Outcome<Generation>> {
+    const source = get().generations.find((g) => g.id === get().selectedId);
+    if (!source?.doc) return { error: t('layers.noLayers') };
+    const apiKey = geminiKey();
+    if (!apiKey) return { error: t('layers.needGeminiKey') };
+    // Pending manual edits must be in the composite the model sees.
+    const { useEditor } = await import('./editor');
+    await useEditor.getState().flush();
+    const fresh = get().generations.find((g) => g.id === source.id) ?? source;
+    const sourceDoc = fresh.doc!;
+
+    const job: Job = {
+      id: db.uid('j_'),
+      kind: 'layers',
+      status: 'running',
+      startedAt: Date.now(),
+      elapsed: 0,
+      parentId: fresh.id,
+      controller: new AbortController(),
+    };
+    set({ jobs: [...get().jobs, job] });
+    const patchJob = (patch: Partial<Job>) => set({ jobs: get().jobs.map((j) => (j.id === job.id ? { ...j, ...patch } : j)) });
+
+    try {
+      const { doc, selectLayerId } = await produce({
+        apiKey,
+        signal: job.controller.signal,
+        onProgress: (elapsed) => patchJob({ elapsed }),
+        composite: fresh.blob,
+        people: personaImages().slice(0, MAX_IMAGES - 2),
+        safety: useSettings.getState().safety,
+      }, sourceDoc);
+      const { renderDoc } = await import('../lib/layers/render');
+      const { blob, width, height } = await renderDoc(doc, { pixelRatio: FLATTEN_RATIO });
+      const generation: Generation = {
+        id: db.uid('g_'),
+        projectId: fresh.projectId,
+        parentId: fresh.id,
+        kind: 'layers',
+        prompt,
+        fullPrompt: prompt,
+        videoTitle: fresh.videoTitle,
+        params: { ...fresh.params, provider: 'gemini', model: 'nano-banana-3' },
+        blob,
+        doc,
+        width,
+        height,
+        createdAt: Date.now(),
+      };
+      await db.putGeneration(generation);
+      set({ jobs: get().jobs.filter((j) => j.id !== job.id) });
+      if (generation.projectId === get().projectId) {
+        set({ generations: [generation, ...get().generations] });
+        // Only jump to the result if the user is still on the source image.
+        if (get().selectedId === fresh.id) {
+          set({ selectedId: generation.id, maskMode: false, hasMask: false });
+          if (selectLayerId) useEditor.getState().selectLayer(selectLayerId);
+        }
+      }
+      return { value: generation };
+    } catch (error) {
+      if (isAbort(error) && job.controller.signal.aborted) {
+        set({ jobs: get().jobs.filter((j) => j.id !== job.id) });
+        return { error: t('agent.canceled') };
+      }
+      const message = reportError(error, set);
+      patchJob({ status: 'failed', error: message });
+      return { error: message };
+    }
+  }
+
+  const layerAi = () => import('../lib/layers/layer-ai');
+
+  /** Copy of the painted mask: the user may keep painting while a job runs. */
+  function snapshotMask(): HTMLCanvasElement | undefined {
+    if (!maskCanvas) return undefined;
+    const copy = document.createElement('canvas');
+    copy.width = maskCanvas.width;
+    copy.height = maskCanvas.height;
+    copy.getContext('2d')?.drawImage(maskCanvas, 0, 0);
+    return copy;
+  }
+
   return {
     ready: false,
     projects: [],
@@ -493,6 +604,8 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     edit: async (instruction, opts) => {
       const source = get().generations.find((g) => g.id === get().selectedId);
       if (!source || !instruction.trim()) return [];
+      // A layered thumbnail stays layered: a flat result would lose every layer.
+      if (source.doc) return [await get().editLayered(instruction)];
       const apiKey = checkKey();
       if (!apiKey) return [{ error: t('brief.needKey') }];
 
@@ -568,6 +681,65 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         layered: true,
         refMaxSide: 2560,
       });
+    },
+
+    editLayer: async (layerId, instruction, opts) => {
+      if (!instruction.trim()) return { error: t('brief.needPrompt') };
+      const mask = opts?.mask ?? (get().maskMode && get().hasMask ? snapshotMask() : undefined);
+      return layerJob(instruction, async (ctx, doc) => ({
+        doc: await (await layerAi()).editLayer(doc, layerId, instruction, ctx, { mask }),
+        selectLayerId: layerId,
+      }));
+    },
+
+    regenerateBackground: async (instruction) =>
+      layerJob(instruction || t('layers.ai.newBackground'), async (ctx, doc) => {
+        const bg = doc.layers.find((l) => l.kind === 'image' && l.role === 'background');
+        return { doc: await (await layerAi()).regenerateBackground(doc, instruction, ctx), selectLayerId: bg?.id };
+      }),
+
+    addElement: async (description) => {
+      if (!description.trim()) return { error: t('brief.needPrompt') };
+      return layerJob(description, async (ctx, source) => {
+        const { doc, layerId } = await (await layerAi()).addElement(source, description, ctx);
+        return { doc, selectLayerId: layerId };
+      });
+    },
+
+    upscaleLayer: async (layerId) =>
+      layerJob(t('layers.ai.upscale'), async (ctx, doc) => ({
+        doc: await (await layerAi()).upscaleLayer(doc, layerId, { apiKey: ctx.apiKey, signal: ctx.signal, onProgress: ctx.onProgress }),
+        selectLayerId: layerId,
+      })),
+
+    editLayered: async (instruction) => {
+      if (!instruction.trim()) return { error: t('brief.needPrompt') };
+      return layerJob(instruction, async (ctx, doc) => ({ doc: await (await layerAi()).editLayered(doc, instruction, ctx) }));
+    },
+
+    suggestTitles: async (layerId, opts) => {
+      const gen = get().generations.find((g) => g.id === get().selectedId);
+      const layer = gen?.doc?.layers.find((l) => l.id === layerId);
+      if (!gen || !layer || layer.kind !== 'text') return { error: t('layers.noLayers') };
+      const apiKey = checkKey();
+      if (!apiKey) return { error: t('brief.needKey') };
+      try {
+        const settings = useSettings.getState();
+        const { suggestTitleLines } = await import('../lib/ai');
+        const value = await suggestTitleLines(
+          { provider: settings.provider, apiKey },
+          {
+            lines: layer.lines.map((l) => l.text),
+            videoTitle: gen.videoTitle || get().brief.videoTitle,
+            lang: settings.lang,
+            translateTo: opts?.translateTo,
+            image: gen.blob,
+          },
+        );
+        return { value };
+      } catch (error) {
+        return { error: reportError(error, set) };
+      }
     },
 
     cancelJob: (id) => {

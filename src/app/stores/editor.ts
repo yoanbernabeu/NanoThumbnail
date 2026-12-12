@@ -139,7 +139,11 @@ export const useEditor = create<EditorState>((set, get) => {
     revision: 0,
     rendering: [],
 
-    selectLayer: (id) => set({ layerId: id }),
+    selectLayer: (id) => {
+      // A painted zone belongs to the layer it was painted for.
+      if (id !== get().layerId && useWorkspace.getState().maskMode) useWorkspace.getState().setMaskMode(false);
+      set({ layerId: id });
+    },
 
     updateLayer: (id, patch) =>
       withDoc(

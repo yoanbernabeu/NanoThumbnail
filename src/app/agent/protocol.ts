@@ -89,6 +89,21 @@ const obj = (properties: Record<string, JSONSchema> = {}, required: string[] = [
 });
 const str = (description: string, extra: JSONSchema = {}): JSONSchema => ({ type: 'string', description, ...extra });
 const id = str('Thumbnail (generation) id, e.g. "g_…". Defaults to the image selected in the studio.');
+const layerId = str('Layer id from get_layers.');
+const num = (description: string, extra: JSONSchema = {}): JSONSchema => ({ type: 'number', description, ...extra });
+const previews = { type: 'boolean', description: 'Return a preview image of the result (default true).' };
+const hex = (description: string): JSONSchema => str(`${description} Hex, e.g. "#ffd400".`, { pattern: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$' });
+const REGION = obj(
+  {
+    x: { type: 'number', minimum: 0, maximum: 1, description: 'Left edge, fraction of the width.' },
+    y: { type: 'number', minimum: 0, maximum: 1, description: 'Top edge, fraction of the height.' },
+    width: { type: 'number', minimum: 0, maximum: 1 },
+    height: { type: 'number', minimum: 0, maximum: 1 },
+  },
+  ['x', 'y', 'width', 'height'],
+);
+const nullable = (schema: JSONSchema): JSONSchema => ({ anyOf: [schema, { type: 'null' }] });
+const AI_COST = 'AI call: 30–90 s and API credits (Gemini key).';
 
 const BRIEF_FIELDS: Record<string, JSONSchema> = {
   videoTitle: str('Title of the YouTube video (context for the model, not drawn on the image).'),
@@ -106,7 +121,7 @@ export const STUDIO_TOOLS: ToolDef[] = [
   {
     name: 'get_state',
     description:
-      'Snapshot of the studio: current project, brief, output settings, attached references, people (personas), running jobs and the most recent thumbnails with their ids, lineage and scores. Call this first.',
+      'Snapshot of the studio: current project, brief, output settings, attached references, people (personas), running jobs and the most recent thumbnails with their ids, lineage, scores and whether they have editable layers (layered, layers = count). Call this first.',
     inputSchema: obj({ limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Max thumbnails listed (default 20).' } }),
   },
   {
@@ -204,24 +219,141 @@ export const STUDIO_TOOLS: ToolDef[] = [
   {
     name: 'edit_thumbnail',
     description:
-      'Edit a thumbnail with a plain instruction ("make the background red", "remove the text"). Everything else is kept. With region, only that rectangle changes. Creates a new thumbnail linked to its parent.',
+      'Edit a thumbnail with a plain instruction ("make the background red", "remove the text"). Everything else is kept. With region, only that rectangle changes. Creates a new thumbnail linked to its parent. On a layered image (get_state: layered) prefer update_layer (text, colors, position: instant and free), edit_layer (one layer) or regenerate_background; called here it edits the whole image and keeps the layers (no region on layered images: use edit_layer with region).',
     inputSchema: obj(
       {
         id,
         instruction: str('What to change, one thing at a time works best.'),
-        region: obj(
-          {
-            x: { type: 'number', minimum: 0, maximum: 1, description: 'Left edge, fraction of the width.' },
-            y: { type: 'number', minimum: 0, maximum: 1, description: 'Top edge, fraction of the height.' },
-            width: { type: 'number', minimum: 0, maximum: 1 },
-            height: { type: 'number', minimum: 0, maximum: 1 },
-          },
-          ['x', 'y', 'width', 'height'],
-        ),
-        previews: { type: 'boolean', description: 'Return a preview image (default true).' },
+        region: REGION,
+        previews,
       },
       ['instruction'],
     ),
+  },
+  // ─── Layers (Generation.doc) ──────────────────────────
+  {
+    name: 'get_layers',
+    description:
+      'Layers of a layered thumbnail, bottom → top: id, name, kind (image|text), role (background|subject|element), visibility, position and size in document units (doc width×height, usually 1280×720), effects; for text: lines with font sizes, font, weight, fill and an approximate bbox. Call before any layer tool. Flat image → make_editable first.',
+    inputSchema: obj({ id }),
+  },
+  {
+    name: 'update_layer',
+    description:
+      'Change a layer directly, instantly and for free (no AI): text, font, colors, effects, position, size, visibility. Use this for every text change (wording, size, color, font): never regenerate or AI-edit an image to change its text. Only the fields you pass change; the user can undo it. Coordinates are document units (see get_layers).',
+    inputSchema: obj(
+      {
+        id,
+        layer_id: layerId,
+        name: str('Layer name.'),
+        visible: { type: 'boolean' },
+        locked: { type: 'boolean', description: 'Locked layers cannot be dragged by the user.' },
+        opacity: num('0–1.', { minimum: 0, maximum: 1 }),
+        blend: str('Blend mode.', {
+          enum: ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'luminosity'],
+        }),
+        x: num('Image: left edge. Text: origin the line offsets are relative to.'),
+        y: num('Image: top edge. Text: origin the line offsets are relative to.'),
+        scale: num('Absolute scale factor (1 = original size), applied from the layer origin (x, y): adjust x/y to keep it centered.', { minimum: 0.05, maximum: 20 }),
+        rotation: num('Degrees.', { minimum: -360, maximum: 360 }),
+        lines: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 1,
+          description: 'Text only. New text, one string per line. Existing lines keep their size and position; extra lines copy the last line and stack below.',
+        },
+        line_sizes: { type: 'array', items: { type: 'number', minimum: 4, maximum: 1000 }, description: 'Text only. Font size per line (document units), first lines first.' },
+        font: str('Text only. One of: Montserrat, Poppins, Inter, Archivo Black, Anton, Bebas Neue, Oswald, Bangers, Luckiest Guy, Permanent Marker.'),
+        weight: num('Text only. Snapped to the weights the font has (e.g. Montserrat 700/800/900).'),
+        fill: hex('Text only. Solid text color.'),
+        gradient: obj({ from: hex('Start color.'), to: hex('End color.'), angle: num('Degrees, 90 = top → bottom (default).') }, ['from', 'to']),
+        uppercase: { type: 'boolean', description: 'Text only.' },
+        italic: { type: 'boolean', description: 'Text only.' },
+        letter_spacing: num('Text only. Extra space between letters, document units.', { minimum: -50, maximum: 200 }),
+        shadow: nullable(
+          obj({ color: hex('Shadow color.'), opacity: num('0–1.'), blur: num('Blur radius.'), dx: num('X offset.'), dy: num('Y offset.') }),
+        ),
+        stroke: nullable(obj({ color: hex('Outline color.'), width: num('Outline width.') })),
+        glow: nullable(obj({ color: hex('Glow color.'), opacity: num('0–1.'), blur: num('Glow radius.') })),
+        previews,
+      },
+      ['layer_id'],
+    ),
+  },
+  {
+    name: 'reorder_layer',
+    description: 'Move a layer in the stack (instant, free). Keep the background at the bottom.',
+    inputSchema: obj(
+      {
+        id,
+        layer_id: layerId,
+        position: {
+          anyOf: [
+            { type: 'string', enum: ['front', 'back', 'forward', 'backward'] },
+            { type: 'integer', minimum: 0, description: 'Index, 0 = bottom.' },
+          ],
+        },
+        previews,
+      },
+      ['layer_id', 'position'],
+    ),
+  },
+  {
+    name: 'remove_layer',
+    description: 'Delete a layer (instant, free, undoable with undo_layers). To hide it temporarily, update_layer {visible: false} instead.',
+    inputSchema: obj({ id, layer_id: layerId, previews }, ['layer_id']),
+  },
+  {
+    name: 'duplicate_layer',
+    description: 'Copy a layer just above itself, offset by 24 units; returns the new layer id.',
+    inputSchema: obj({ id, layer_id: layerId, previews }, ['layer_id']),
+  },
+  {
+    name: 'undo_layers',
+    description: 'Undo the last manual layer change (update/reorder/remove/duplicate) on this thumbnail. AI edits are separate versions: they are not undone here.',
+    inputSchema: obj({ id, previews }),
+  },
+  {
+    name: 'redo_layers',
+    description: 'Redo the last undone manual layer change.',
+    inputSchema: obj({ id, previews }),
+  },
+  {
+    name: 'duplicate_as_variant',
+    description:
+      'Copy a layered thumbnail as a new version (free), to try an alternative (other wording, colors) on the copy and compare both with rank_thumbnails.',
+    inputSchema: obj({ id, previews }),
+  },
+  {
+    name: 'make_editable',
+    description: `Decompose a flat thumbnail into editable layers (background, subjects, text as real text) as a new version. ${AI_COST} Use it on older or non-layered images before layer tools.`,
+    inputSchema: obj({ id, previews }),
+  },
+  {
+    name: 'edit_layer',
+    description: `Redraw one image layer with AI ("make him smile", "turn the laptop red"); other layers stay untouched. New version. ${AI_COST} Not for text layers: use update_layer.`,
+    inputSchema: obj({ id, layer_id: layerId, instruction: str('What to change on this layer.'), region: REGION, previews }, ['layer_id', 'instruction']),
+  },
+  {
+    name: 'regenerate_background',
+    description: `Replace only the background layer, keeping subjects and text. New version. ${AI_COST}`,
+    inputSchema: obj({ id, instruction: str('The new background, e.g. "a dark server room with blue neon". Omit for a fresh take.'), previews }),
+  },
+  {
+    name: 'add_element',
+    description: `Generate a new cut-out element layer (an arrow, an emoji, a logo-like object…) and add it on top. New version. ${AI_COST} Then place it with update_layer.`,
+    inputSchema: obj({ id, description: str('The element, e.g. "a big red curved arrow pointing left".'), previews }, ['description']),
+  },
+  {
+    name: 'upscale_layer',
+    description: `Re-render one image layer at higher resolution (when it looks soft after scaling up). New version. ${AI_COST}`,
+    inputSchema: obj({ id, layer_id: layerId, previews }, ['layer_id']),
+  },
+  {
+    name: 'suggest_titles',
+    description:
+      'Suggest alternative wordings for a text layer (cheap text call). Each suggestion is a list of lines: apply one with update_layer {lines}.',
+    inputSchema: obj({ id, layer_id: layerId, translate_to: str('Translate the current text instead of rewording it.', { enum: ['en', 'fr'] }) }, ['layer_id']),
   },
   {
     name: 'view_thumbnail',

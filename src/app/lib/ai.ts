@@ -132,6 +132,98 @@ export async function analyseChannelStyle(auth: Auth, thumbnails: Blob[]): Promi
   return raw.profile ?? '';
 }
 
+/**
+ * Coerce the model's proposals into `count` lists of exactly `lineCount` lines:
+ * the text layer keeps one size per line, so the shape must not change.
+ * Too many lines → the shortest adjacent pair is merged; too few → the longest
+ * multi-word line is split, then padded with empty lines.
+ */
+export function normalizeTitleProposals(raw: unknown, lineCount: number, count: number): string[][] {
+  const list = Array.isArray(raw) ? raw : (raw as { proposals?: unknown } | null)?.proposals;
+  if (!Array.isArray(list)) return [];
+  const want = Math.max(1, lineCount);
+  const out: string[][] = [];
+  const seen = new Set<string>();
+  for (const item of list) {
+    const lines = (Array.isArray(item) ? item : typeof item === 'string' ? item.split('\n') : [])
+      .filter((l): l is string | number => typeof l === 'string' || typeof l === 'number')
+      .map((l) => String(l).replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    if (!lines.length) continue;
+    const fitted = fitLines(lines, want);
+    const key = fitted.join('\n').toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(fitted);
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+function fitLines(input: string[], want: number): string[] {
+  const lines = [...input];
+  while (lines.length > want) {
+    let best = 0;
+    for (let i = 1; i < lines.length - 1; i++) {
+      if (lines[i].length + lines[i + 1].length < lines[best].length + lines[best + 1].length) best = i;
+    }
+    lines.splice(best, 2, `${lines[best]} ${lines[best + 1]}`);
+  }
+  while (lines.length < want) {
+    let longest = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].includes(' ') && (longest < 0 || lines[i].length > lines[longest].length)) longest = i;
+    }
+    if (longest < 0) break;
+    const words = lines[longest].split(' ');
+    // Split where the two halves are closest in length.
+    let cut = 1;
+    for (let k = 1; k < words.length; k++) {
+      const diff = (w: number) => Math.abs(words.slice(0, w).join(' ').length - words.slice(w).join(' ').length);
+      if (diff(k) < diff(cut)) cut = k;
+    }
+    lines.splice(longest, 1, words.slice(0, cut).join(' '), words.slice(cut).join(' '));
+  }
+  while (lines.length < want) lines.push('');
+  return lines;
+}
+
+/**
+ * Alternative wordings for a thumbnail's text layer, line by line (same line count
+ * as `lines`). With `translateTo`, a single proposal: the faithful translation.
+ */
+export async function suggestTitleLines(
+  auth: Auth,
+  input: { lines: string[]; videoTitle?: string; lang: Lang; translateTo?: Lang; image?: Blob; count?: number },
+): Promise<string[][]> {
+  const lines = input.lines.map((l) => l.trim());
+  const n = Math.max(1, lines.length);
+  const count = input.translateTo ? 1 : Math.max(1, input.count ?? 4);
+  const current = lines.map((l, i) => `${i + 1}. "${l}"`).join('\n');
+  const title = input.videoTitle?.trim();
+
+  const task = input.translateTo
+    ? `Translate this thumbnail text into ${LANG_NAME[input.translateTo]}. Keep the meaning, the punch and the tone of a YouTube thumbnail — an idiomatic equivalent beats a literal one — and keep the letter case as in the original (all caps stays all caps). Keep exactly ${n} line${n > 1 ? 's' : ''}, line by line, each about as long as the original line.`
+    : `Propose ${count} alternative wordings for this thumbnail text, in ${LANG_NAME[input.lang]}. Each must be short and punchy — readable in a split second at phone-feed size, typically 1–4 words per line — and take a different angle (number, stakes, emotion, curiosity gap…).${title ? ' It complements the video title and never repeats its words.' : ''} Keep exactly ${n} line${n > 1 ? 's' : ''} per proposal, each about as long as the matching current line, since each line has its own font size. Keep the letter case style of the current text.`;
+
+  const prompt = `${title ? `Video title: "${title}"\n` : ''}Current thumbnail text, ${n} line${n > 1 ? 's' : ''}:
+${current}
+${input.image ? 'The attached image is the current thumbnail.\n' : ''}
+${task}
+
+Return JSON only: {"proposals": [[${Array.from({ length: n }, (_, i) => `"<line ${i + 1}>"`).join(', ')}]]}`;
+
+  const raw = await generateJSON<unknown>({
+    ...auth,
+    system: 'You are a top YouTube packaging copywriter. You write thumbnail text that adds intrigue to the title instead of repeating it.',
+    prompt,
+    images: input.image ? [await toVisionInput(input.image)] : undefined,
+  });
+  const proposals = normalizeTitleProposals(raw, n, count);
+  if (!proposals.length) throw new Error('The model returned no usable text.');
+  return proposals;
+}
+
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }

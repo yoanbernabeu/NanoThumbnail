@@ -56,6 +56,8 @@ Look at each preview and answer honestly:
 
 ## Edit instructions
 
+On a layered thumbnail, text changes are `update_layer`, not edit instructions — see [layers.md](layers.md). The rest of this section is for flat images and AI edits.
+
 One change per `edit_thumbnail`, stated plainly. The studio already tells the model to keep everything else.
 
 - "Make the background a deep red."

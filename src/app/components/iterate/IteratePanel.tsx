@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp, BarChart3, GitBranch, Layers, Loader2, Sparkles, SquareDashedMousePointer, Wand2 } from 'lucide-react';
 import { LayersPanel } from '../editor/LayersPanel';
+import { LayerAiPanel, LayerTargetBadge } from '../editor/LayerAiPanel';
+import { useSelectedLayer } from '../../stores/editor';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { ScrollArea } from '../ui/scroll-area';
@@ -38,15 +40,22 @@ function VersionRow({ gen, active, onClick }: { gen: Generation; active: boolean
 
 function EditTab({ gen, onEdited }: { gen: Generation; onEdited?: () => void }) {
   const t = useT();
-  const { generations, select, edit, maskMode, hasMask, jobs } = useWorkspace();
+  const { generations, select, edit, editLayer, regenerateBackground, maskMode, hasMask, jobs } = useWorkspace();
   const [instruction, setInstruction] = useState('');
   const versions = lineage(generations, gen.id);
   const editing = jobs.some((j) => j.status === 'running' && j.parentId === gen.id);
   const region = maskMode && hasMask;
+  const layered = !!gen.doc;
+  const selectedLayer = useSelectedLayer();
+  // Text is edited by hand (or with title ideas): AI instructions go to image layers.
+  const layer = selectedLayer?.kind === 'image' ? selectedLayer : undefined;
+  const isBackground = layer?.role === 'background';
 
   const submit = (text = instruction) => {
     if (!text.trim()) return;
-    edit(text);
+    if (layer && isBackground && !region) regenerateBackground(text);
+    else if (layer) editLayer(layer.id, text);
+    else edit(text);
     setInstruction('');
     onEdited?.();
   };
@@ -65,6 +74,9 @@ function EditTab({ gen, onEdited }: { gen: Generation; onEdited?: () => void }) 
             </Section>
           )}
 
+          {layered ? (
+            <LayerAiPanel gen={gen} onEdit={submit} />
+          ) : (
           <Section title={t('iterate.quick')}>
             <div className="flex flex-wrap gap-1.5">
               {QUICK_EDITS.map((key) => {
@@ -83,10 +95,12 @@ function EditTab({ gen, onEdited }: { gen: Generation; onEdited?: () => void }) 
               })}
             </div>
           </Section>
+          )}
         </div>
       </ScrollArea>
 
       <div className="space-y-2 border-t p-3">
+        {layer && <LayerTargetBadge layer={layer} />}
         {region && (
           <p className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1.5 text-xs text-primary">
             <SquareDashedMousePointer className="size-3.5" /> {t('iterate.regionActive')}
@@ -103,7 +117,13 @@ function EditTab({ gen, onEdited }: { gen: Generation; onEdited?: () => void }) 
                 submit();
               }
             }}
-            placeholder={region ? t('iterate.regionPlaceholder') : t('iterate.editPlaceholder')}
+            placeholder={
+              region
+                ? t('iterate.regionPlaceholder')
+                : layer
+                  ? t(isBackground ? 'layers.ai.backgroundPlaceholder' : 'layers.ai.layerPlaceholder', { name: layer.name })
+                  : t('iterate.editPlaceholder')
+            }
             className="min-h-20 resize-none pr-11"
             aria-label={t('iterate.edit')}
           />

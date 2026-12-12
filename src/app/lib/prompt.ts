@@ -197,16 +197,95 @@ export function buildLayeredGenerationPrompt(input: BriefInput): string {
   return sections.join('\n\n');
 }
 
+const DECOMPOSE_LAYERS =
+  'Layer structure: reconstruct the background as its own plate (id "layer-background"), filling in naturally what was hidden behind the subjects and text. ' +
+  'Cut out each subject or graphic element into its own named group with a readable id, such as "layer-host", "layer-laptop" or "layer-arrow". ' +
+  'Turn drop shadows, outlines and glows into SVG filters or strokes on their group rather than leaving them painted into the pixels.';
+
+function decomposeTextRules(): string {
+  return (
+    'Text layers: recreate any lettering as real SVG <text> elements at the same position, size, angle and colour, spelled exactly as in the image including accents — one <text> element per line, never baked into a raster image. ' +
+    `Use the closest match among only these font families, with one of the listed weights: ${fontList()}. ` +
+    'Give text solid hex fills; outlines go in stroke with paint-order="stroke", shadows and glows in SVG filters.'
+  );
+}
+
 /** Prompt to split an existing thumbnail (image 1) into editable layers with Nano Banana 3. */
 export function buildLayeredDecomposePrompt(): string {
   return [
     'Convert image 1, an existing YouTube thumbnail, into a layered SVG that reproduces it exactly: same composition, framing, colours and pixel positions of every element. Do not redesign, restyle or re-crop anything.',
-    'Layer structure: reconstruct the background as its own plate (id "layer-background"), filling in naturally what was hidden behind the subjects and text. ' +
-      'Cut out each subject or graphic element into its own named group with a readable id, such as "layer-host", "layer-laptop" or "layer-arrow". ' +
-      'Turn drop shadows, outlines and glows into SVG filters or strokes on their group rather than leaving them painted into the pixels.',
-    'Text layers: recreate any lettering as real SVG <text> elements at the same position, size, angle and colour, spelled exactly as in the image including accents — one <text> element per line, never baked into a raster image. ' +
-      `Use the closest match among only these font families, with one of the listed weights: ${fontList()}. ` +
-      'Give text solid hex fills; outlines go in stroke with paint-order="stroke", shadows and glows in SVG filters. If the image has no text, add no <text> elements.',
+    DECOMPOSE_LAYERS,
+    `${decomposeTextRules()} If the image has no text, add no <text> elements.`,
+  ].join('\n\n');
+}
+
+/** Whole-thumbnail edit that comes back as layers: the edit, then the decompose rules. */
+export function buildLayeredEditPrompt(instruction: string, extraRoles: ImageRole[] = []): string {
+  return [
+    `Using image 1 (the current thumbnail), ${lowerFirst(instruction.trim())}`,
+    'Change only what this instruction asks for. Keep everything else exactly the same, preserving the original composition, framing, people and their facial features, text, colours, lighting and aspect ratio.',
+    'Output the edited thumbnail as a layered SVG.',
+    DECOMPOSE_LAYERS,
+    `${decomposeTextRules()} Text added by the instruction follows the same rules.`,
+    ...peopleSection(extraRoles, 1),
+  ].join('\n\n');
+}
+
+// ─── Per-layer AI (layered editor) ───────────────────────
+
+/** "Image 3: photos of Alex…" lines for persona photos sent after the fixed images. */
+function peopleSection(roles: ImageRole[], offset: number): string[] {
+  return roles.length ? [['Other attached images:', ...describeImages(roles, offset)].join('\n')] : [];
+}
+
+const CUTOUT_OUTPUT =
+  'Return only this element on a fully transparent background, with the same canvas framing as image 2: same position and same scale within the frame. ' +
+  'Leave out everything else from the thumbnail — no background, no other people or objects, no text.';
+
+/** Edit one image layer: image 1 = whole thumbnail (context), image 2 = the layer alone on transparency. */
+export function buildLayerEditPrompt(layerName: string, instruction: string, peopleRoles: ImageRole[] = []): string {
+  return [
+    `Image 1 is a YouTube thumbnail, for context only. Image 2 is one element of it, ${quote(layerName)}, isolated on a transparent background at its exact place in the frame.`,
+    `Apply this change to that element only: ${instruction.trim()}`,
+    CUTOUT_OUTPUT,
+    'Keep everything about the element that the instruction does not mention exactly the same — shape, colours, lighting, and for people their identity and facial features.',
+    ...peopleSection(peopleRoles, 2),
+  ].join('\n\n');
+}
+
+/** Same, limited to a painted area: image 1 = thumbnail with the magenta mark, image 2 = the layer alone. */
+export function buildLayerRegionEditPrompt(layerName: string, instruction: string, peopleRoles: ImageRole[] = []): string {
+  return [
+    `Image 1 is a YouTube thumbnail with a translucent magenta overlay that only marks WHERE to edit — it is a location guide, not part of the design. Image 2 is one element of that thumbnail, ${quote(layerName)}, isolated on a transparent background at its exact place in the frame.`,
+    `Edit image 2 only inside the area marked in image 1: ${instruction.trim()}`,
+    `${CUTOUT_OUTPUT} Do not use magenta or pink unless the instruction asks for it.`,
+    'Keep the element exactly the same outside the marked area, and keep people\'s identity and facial features.',
+    ...peopleSection(peopleRoles, 2),
+  ].join('\n\n');
+}
+
+/** New background plate: image 1 = whole thumbnail, image 2 = current background alone (when there is one). */
+export function buildBackgroundPrompt(instruction: string, foregroundNames: string[] = [], hasPlate = true): string {
+  const change = instruction.trim() || 'refresh it in the same spirit — same setting, mood and colour palette, with fresh details';
+  const names = foregroundNames.map((n) => n.trim()).filter(Boolean);
+  return [
+    hasPlate
+      ? 'Image 1 is a YouTube thumbnail, for context. Image 2 is its background plate alone, without the foreground.'
+      : 'Image 1 is a YouTube thumbnail, for context.',
+    `Produce a new background plate for this thumbnail: ${change}`,
+    'Output only the background, filling the whole frame, ' +
+      (names.length ? `strictly without the foreground subjects and elements (${names.map(quote).join(', ')}) ` : 'strictly without any foreground subject ') +
+      'and without any text, lettering or logo.',
+    'Keep the same lighting direction and perspective so the subjects still sit naturally in front of it, and fill the areas where they stand with plausible, continuous background.',
+  ].join('\n\n');
+}
+
+/** A new element to add to a thumbnail: image 1 = the thumbnail, as a style reference. */
+export function buildElementPrompt(description: string): string {
+  return [
+    `Generate a single isolated element for a YouTube thumbnail: ${description.trim()}`,
+    'Image 1 is the thumbnail it will be added to. Use it as a style reference only — match its art style, lighting and colour grading — and do not copy its content.',
+    'Centre the element on a fully transparent background with an even transparent margin around it. No text unless the description asks for it, and no drop shadow painted in: the shadow is added afterwards.',
   ].join('\n\n');
 }
 

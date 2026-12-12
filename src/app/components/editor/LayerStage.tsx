@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Konva from 'konva';
 import { SafeZones } from '../canvas/SafeZones';
+import { MaskLayer, type MaskTool } from '../canvas/MaskLayer';
 import { fit, useElementSize } from '../../hooks/use-element-size';
 import { useEditor } from '../../stores/editor';
 import { useWorkspace } from '../../stores/workspace';
@@ -33,7 +34,14 @@ function draggable(layer: Layer, selected: boolean): boolean {
   return layer.kind === 'image' && layer.role === 'background' ? selected : true;
 }
 
-export default function LayerStage({ gen }: { gen: Generation & { doc: LayerDoc } }) {
+export default function LayerStage({
+  gen,
+  mask,
+}: {
+  gen: Generation & { doc: LayerDoc };
+  /** Region brush over the selected layer; it sits above the stage and takes the pointer. */
+  mask?: { tool: MaskTool; brushSize: number; clearSignal: number };
+}) {
   const doc = gen.doc;
   const safeZones = useWorkspace((s) => s.safeZones);
   const layerId = useEditor((s) => s.layerId);
@@ -270,6 +278,11 @@ export default function LayerStage({ gen }: { gen: Generation & { doc: LayerDoc 
           </div>
         )}
         <div ref={containerRef} className="absolute" style={{ left: -PAD, top: -PAD, width: size.width + 2 * PAD, height: size.height + 2 * PAD }} />
+        {mask && (
+          <div className="absolute inset-0 z-20 overflow-hidden rounded-lg">
+            <MaskLayer width={gen.width} height={gen.height} tool={mask.tool} brushSize={mask.brushSize} clearSignal={mask.clearSignal} />
+          </div>
+        )}
       </div>
     </div>
   );

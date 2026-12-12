@@ -33,6 +33,7 @@ NanoThumbnail is a free, open-source studio to **generate, edit and test YouTube
 
 **AI agents (MCP)**
 - Let Claude, Cursor or any MCP-capable agent drive the studio: brief, generate, edit (whole image or a region), critique, rank, export to disk. You watch every action live and can disconnect at any time.
+- Layered thumbnails too: `get_layers`, `update_layer` (text, font, colors, effects, position — instant, no AI), `reorder_layer`, `remove_layer`, `duplicate_layer`, `undo_layers` / `redo_layers`, `duplicate_as_variant` for A/B, and AI layer tools `edit_layer`, `regenerate_background`, `add_element`, `upscale_layer`, `make_editable`, `suggest_titles`.
 - `claude mcp add nanothumbnail -- npx -y nanothumbnail-mcp`, then ask the agent to “open the NanoThumbnail studio” and click **Allow** once.
 - Companion skill with the workflow and thumbnail craft: `npx skills add yoanbernabeu/NanoThumbnail --skill nanothumbnail`.
 
