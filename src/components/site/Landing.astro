@@ -94,7 +94,7 @@ const btnPrimary = `${btn} bg-primary text-primary-foreground shadow-lg shadow-p
 const btnOutline = `${btn} border bg-background/60 backdrop-blur hover:bg-accent h-11 px-6`;
 const featured = ['gaming', 'cinematic'];
 const eyebrow = 'text-sm font-medium text-primary';
-const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
+const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
 ---
 
 <!-- Nav -->
@@ -107,7 +107,7 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
       NanoThumbnail
     </a>
     <div class="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
-      <a href="#layers" class="hover:text-foreground">{c.nav.layers}</a>
+      <a href="#swap" class="hover:text-foreground">{c.nav.layers}</a>
       <a href="#features" class="hover:text-foreground">{c.nav.features}</a>
       <a href="#gallery" class="hover:text-foreground">{c.nav.gallery}</a>
       <a href="#agents" class="hover:text-foreground">{c.nav.agents}</a>
@@ -147,11 +147,11 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
         {c.hero.badge}
         <ArrowRight class="size-3" />
       </a>
-      <h1 class="mx-auto mt-6 max-w-5xl text-5xl leading-[1.02] font-semibold tracking-tighter text-balance sm:text-7xl">
+      <h1 class="mx-auto mt-6 max-w-6xl text-[2.75rem] leading-[0.98] font-bold tracking-tighter text-balance sm:text-7xl lg:text-[5.75rem]">
         {c.hero.title}{' '}
-        <span class="text-primary sm:block">{c.hero.titleAccent}</span>
+        <span class="bg-gradient-to-r from-primary via-[#c084fc] to-[#facc15] bg-clip-text text-transparent pb-2 sm:block">{c.hero.titleAccent}</span>
       </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">{c.hero.subtitle}</p>
+      <p class="mx-auto mt-6 max-w-2xl text-base text-pretty text-muted-foreground sm:text-xl">{c.hero.subtitle}</p>
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a href={appHref} class={btnPrimary}>{c.hero.cta} <ArrowRight class="size-4" /></a>
         <a href="#swap" class={btnOutline}>{c.hero.secondary} <ArrowDown class="size-4" /></a>
@@ -199,6 +199,20 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
       <figcaption class="sr-only">{c.alts.explode}</figcaption>
     </figure>
     </div>
+  </section>
+
+  <!-- ─── Numbers ──────────────────────────────────────── -->
+  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-label={c.versus.eyebrow}>
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border lg:grid-cols-4">
+      {
+        c.stats.map((stat, i) => (
+          <div class="lp-rise flex flex-col gap-2 bg-background p-6 sm:p-8" style={`--i:${i}`}>
+            <dt class="order-2 text-sm text-pretty text-muted-foreground">{stat.label}</dt>
+            <dd class="order-1 text-4xl font-bold tracking-tighter sm:text-5xl">{stat.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </section>
 
   <!-- ─── Background swap: AI on one layer ─────────────── -->
@@ -266,8 +280,79 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
     </div>
   </section>
 
+  <!-- ─── Versus: classic editors vs AI generators vs us ── -->
+  <section id="why" class="scroll-mt-16 border-b py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class={eyebrow}>{c.versus.eyebrow}</p>
+        <h2 class="mt-3 text-4xl font-bold tracking-tighter text-balance sm:text-6xl">{c.versus.title}</h2>
+        <p class="mt-5 text-lg text-pretty text-muted-foreground">{c.versus.text}</p>
+      </div>
+      <div class="lp-rise mt-14">
+        <table class="w-full table-fixed border-separate border-spacing-0 text-left text-xs sm:text-base">
+          <thead>
+            <tr>
+              <th scope="col" class="w-[31%] sm:w-[34%]"><span class="sr-only">{c.versus.eyebrow}</span></th>
+              {
+                c.versus.columns.map((col, i) => (
+                  <th
+                    scope="col"
+                    class:list={[
+                      'px-1 pt-4 pb-3 text-center align-bottom font-semibold sm:px-4 sm:pt-5 sm:pb-4',
+                      i === 2 && 'rounded-t-2xl border-x-2 border-t-2 border-primary bg-primary/10',
+                    ]}
+                  >
+                    {i === 2 ? (
+                      <span class="inline-flex items-center gap-1.5 sm:text-lg"><Zap class="size-4 text-primary max-sm:hidden" fill="currentColor" />{col.name}</span>
+                    ) : (
+                      <span class="text-muted-foreground">{col.name}</span>
+                    )}
+                    <span class="mt-0.5 block text-xs font-normal text-muted-foreground max-sm:hidden">{col.hint}</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              c.versus.rows.map((row, r) => (
+                <tr>
+                  <th scope="row" class="border-t py-3 pr-2 font-medium sm:py-4 sm:pr-4">{row.label}</th>
+                  {row.cells.map((cell, i) => (
+                    <td
+                      class:list={[
+                        'border-t px-1 py-3 text-center sm:px-4 sm:py-4',
+                        i === 2 && 'border-x-2 border-x-primary bg-primary/10 font-semibold',
+                        i === 2 && r === c.versus.rows.length - 1 && 'rounded-b-2xl border-b-2 border-b-primary',
+                      ]}
+                    >
+                      {cell === true ? (
+                        <span class:list={['inline-flex size-7 items-center justify-center rounded-full', i === 2 ? 'bg-primary text-primary-foreground' : 'bg-success/15 text-success']}>
+                          <Check class="size-4" /><span class="sr-only">✓</span>
+                        </span>
+                      ) : cell === false ? (
+                        <span class="inline-flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                          <X class="size-4" /><span class="sr-only">✗</span>
+                        </span>
+                      ) : (
+                        <span class:list={[i === 2 ? 'text-primary' : 'text-muted-foreground']}>{cell}</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-12 text-center">
+        <a href={appHref} class={btnPrimary}>{c.hero.cta} <ArrowRight class="size-4" /></a>
+      </div>
+    </div>
+  </section>
+
   <!-- ─── The layer editor ──────────────────────────────── -->
-  <section id="layers" class="scroll-mt-16 py-28">
+  <section id="layers" class="scroll-mt-16 border-0 py-28">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mx-auto max-w-3xl text-center">
         <p class={eyebrow}>{c.layers.eyebrow}</p>
@@ -392,7 +477,7 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
                   <Image src={rowImages.score} alt={c.alts.score} widths={[340]} sizes="280px" class="-ml-[22%] w-[50%] rounded-xl border bg-card shadow-2xl ring-1 ring-black/10 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]" />
                 </div>
               ) : (
-                <Image src={rowImages[row.key]} alt={row.key === 'mask' ? c.alts.mask : c.alts.compare} quality={70} widths={[560, 1120]} sizes="(min-width: 1024px) 544px, 100vw" class="relative w-full rounded-xl border shadow-2xl ring-1 ring-black/10" />
+                <Image src={rowImages[row.key]} alt={c.alts.compare} quality={70} widths={[560, 1120]} sizes="(min-width: 1024px) 544px, 100vw" class="relative w-full rounded-xl border shadow-2xl ring-1 ring-black/10" />
               )}
             </div>
           </div>
@@ -782,22 +867,19 @@ const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
 
   <!-- ─── CTA ──────────────────────────────────────────── -->
   <section class="px-4 pb-28 sm:px-6">
-    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border bg-card px-6 py-20 text-center">
-      <div
-        aria-hidden="true"
-        class="absolute inset-0 grid grid-cols-3 gap-3 p-3 opacity-20 [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_85%)] sm:grid-cols-4"
-      >
+    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border bg-card px-6 py-24 text-center sm:py-32">
+      <div aria-hidden="true" class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-3 opacity-30 [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_90%)] sm:grid-cols-4">
         {
-          ['story', 'tech', 'versus', 'before-after', 'minimal', 'ranking', 'hyper', 'podcast'].map((id) => g(id).src).map((src) => (
+          [...scenes.map((scene) => scene.src), ...['story', 'gaming', 'versus', 'hyper', 'tech', 'ranking', 'vlog', 'cinematic'].map((id) => g(id).src)].map((src) => (
             <Image src={src} alt="" width={320} class="aspect-video w-full rounded-lg object-cover" />
           ))
         }
       </div>
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 h-72 w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/30 blur-[120px]"></div>
       <div class="relative">
-        <WandSparkles class="mx-auto size-10 text-primary" />
-        <h2 class={`mt-4 ${h2}`}>{c.cta.title}</h2>
-        <p class="mt-4 text-lg text-muted-foreground">{c.cta.subtitle}</p>
-        <a href={appHref} class={`${btnPrimary} mt-9`}>{c.cta.button} <ArrowRight class="size-4" /></a>
+        <h2 class="mx-auto max-w-4xl text-5xl font-bold tracking-tighter text-balance sm:text-7xl">{c.cta.title}</h2>
+        <p class="mx-auto mt-6 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">{c.cta.subtitle}</p>
+        <a href={appHref} class={`${btnPrimary} mt-10 h-14 px-8 text-base`}>{c.cta.button} <ArrowRight class="size-5" /></a>
       </div>
     </div>
   </section>

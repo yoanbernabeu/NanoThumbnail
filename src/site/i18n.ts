@@ -4,24 +4,30 @@ export type SiteLang = 'fr' | 'en';
 
 const fr = {
   meta: {
-    title: 'NanoThumbnail — Studio IA open source pour miniatures YouTube',
+    title: 'NanoThumbnail — L’éditeur IA de miniatures YouTube, calque par calque',
     description:
-      'Générez, retouchez calque par calque et testez vos miniatures YouTube avec Nano Banana. Gratuit, open source, local-first : votre clé, vos images, votre navigateur.',
+      'Générez des miniatures YouTube déjà découpées en calques avec Nano Banana 3, puis changez le décor, le sujet ou le titre d’une phrase. Gratuit, open source, local-first.',
   },
-  nav: { layers: 'Éditeur', features: 'Fonctionnalités', gallery: 'Galerie', pricing: 'Prix', faq: 'FAQ', agents: 'Agents IA', open: 'Ouvrir le studio', github: 'GitHub', switchLang: 'English' },
+  nav: { layers: 'Éditeur', features: 'Fonctionnalités', gallery: 'Galerie', pricing: 'Prix', faq: 'FAQ', agents: 'Agents IA', open: 'Créer ma miniature', github: 'GitHub', switchLang: 'English' },
   hero: {
-    badge: 'Nouveau : Nano Banana 3 et miniatures en calques',
-    title: 'L’éditeur de miniatures YouTube,',
+    badge: 'Nouveau · Nano Banana 3 : la miniature arrive en calques',
+    title: 'Des miniatures YouTube qui claquent,',
     titleAccent: 'calque par calque.',
     subtitle:
-      'Nano Banana 3 génère votre miniature déjà découpée : le décor, le sujet détouré, le titre en vrai texte. Retouchez chaque calque à la main, ou d’une phrase avec l’IA : le reste ne bouge pas d’un pixel.',
-    cta: 'Ouvrir l’éditeur — gratuit',
+      'Décrivez votre vidéo : l’IA livre une miniature déjà découpée — décor, sujet détouré, titre en vrai texte. Changez le fond d’une phrase, corrigez le titre au clavier. Le reste ne bouge pas d’un pixel.',
+    cta: 'Créer ma miniature — gratuit',
     secondary: 'Voir la démo',
-    trust: ['Gratuit & open source', 'Pas d’inscription chez nous', 'Vos images restent chez vous'],
+    trust: ['Gratuit & open source', 'Aucun compte chez nous', 'Dès 0,03 $ l’image, payés à Google'],
     planes: { background: 'Fond', subject: 'Sujet détouré', element: 'Élément', title: 'Titre · texte éditable' },
   },
+  stats: [
+    { value: '1 phrase', label: 'pour changer le décor, une expression ou un objet' },
+    { value: '0 pixel', label: 'modifié en dehors du calque retouché' },
+    { value: '14', label: 'styles prêts à l’emploi, de Gaming à Podcast' },
+    { value: '0,03 $', label: 'l’image Nano Banana 3 en 1K, sans abonnement' },
+  ],
   swap: {
-    eyebrow: 'L’IA sur un seul calque',
+    eyebrow: 'Démo · L’IA sur un seul calque',
     title: 'Changez le décor. Pas le reste.',
     text: 'Sélectionnez le calque Fond et décrivez un autre décor : Nano Banana 3 ne régénère que lui. L’explorateur, la flèche et le titre restent identiques au pixel près.',
     prompt: 'Fond',
@@ -33,11 +39,28 @@ const fr = {
     ],
     note: 'Même chose pour un sujet (autre expression, autre tenue) ou pour ajouter un élément détouré sur son propre calque.',
   },
+  versus: {
+    eyebrow: 'Pourquoi NanoThumbnail',
+    title: 'Ni Photoshop, ni loterie.',
+    text: 'Les logiciels de retouche vous donnent des calques, mais tout est à faire à la main. Les générateurs d’images IA font tout, mais en une image plate : une faute dans le titre, et il faut tout relancer. NanoThumbnail fait les deux.',
+    columns: [
+      { name: 'Retouche classique', hint: 'Photoshop, Canva…' },
+      { name: 'Générateurs d’images IA', hint: 'Une image plate' },
+      { name: 'NanoThumbnail', hint: 'IA + vrais calques' },
+    ],
+    rows: [
+      { label: 'Crée la miniature à partir d’un brief', cells: [false, true, true] },
+      { label: 'Calques séparés : fond, sujet, titre', cells: [true, false, true] },
+      { label: 'Titre en vrai texte, corrigeable', cells: [true, false, true] },
+      { label: 'Change un élément sans toucher au reste', cells: ['À la main', false, 'D’une phrase'] },
+      { label: 'Aperçu dans le fil YouTube et score avant publication', cells: [false, false, true] },
+    ],
+  },
   layers: {
     eyebrow: 'L’éditeur',
     name: 'Miniatures en calques éditables',
-    title: 'Tout pour finir une miniature, sans quitter le navigateur.',
-    text: 'Avec Nano Banana 3, la miniature arrive déjà découpée : un fond, des sujets détourés et un titre en vrai texte modifiable. Corrigez une faute, changez de police ou remplacez le décor sans relancer toute l’image.',
+    title: 'Un vrai éditeur. Pas un générateur de plus.',
+    text: 'Tout ce qu’il faut pour finir une miniature sans ouvrir Photoshop : vos calques, du vrai texte, des effets, et l’IA quand vous en avez besoin, sur le calque de votre choix.',
     points: [
       'Calques dès la génération : fond, sujets détourés, titre en texte',
       'L’IA sur un seul calque : nouveau fond, autre expression, élément ajouté, upscale 4K. Le reste ne bouge pas d’un pixel',
@@ -59,13 +82,13 @@ const fr = {
     ],
   },
   studio: {
-    eyebrow: 'Et tout le studio autour',
-    title: 'Du brief au test A/B, dans un seul écran',
+    eyebrow: 'Le studio',
+    title: 'Du brief au test A/B, sans changer d’onglet',
     subtitle: 'Brief à gauche, image au centre, itération à droite. Chaque version est gardée dans la pellicule du projet.',
   },
   gallery: {
     eyebrow: 'Galerie',
-    title: 'Un style pour chaque niche',
+    title: 'Votre niche a déjà son style',
     subtitle: 'Chacune de ces miniatures a été générée dans NanoThumbnail à partir d’un brief de quelques lignes, avec l’un des 14 styles prêts à l’emploi, parfois suivi d’une ou deux retouches.',
     note: 'Besoin d’une version dans une autre langue ? Une retouche suffit : «\u00a0Remplace le texte par…\u00a0»',
     titles: {
@@ -85,29 +108,11 @@ const fr = {
       podcast: 'Elle a tout quitté à 50 ans pour ouvrir sa boulangerie',
     },
   },
-  iterate: {
-    eyebrow: 'Retouche conversationnelle',
-    title: 'Ne relancez plus au hasard. Retouchez.',
-    subtitle:
-      'Décrivez ce qui ne va pas, en une phrase. Le visage, la lumière et la composition restent identiques : seul ce que vous demandez change.',
-    steps: [
-      { label: 'Génération', text: 'Style «\u00a0Réaction + objet\u00a0», texte «\u00a0MINI ?!\u00a0»' },
-      { label: 'Retouche', text: '«\u00a0Ajoute une grosse flèche rouge vers le téléphone\u00a0»' },
-      { label: 'Retouche', text: '«\u00a0Passe le texte en jaune vif avec un contour noir\u00a0»' },
-    ],
-  },
   rows: [
-    {
-      key: 'mask',
-      eyebrow: 'Retouche par zone',
-      title: 'Peignez. Décrivez. Seule cette zone change.',
-      text: 'Un détail cloche ? Sélectionnez-le au pinceau et dites ce que vous voulez. Tout ce qui est hors de la sélection est conservé au pixel près — garanti, pas espéré.',
-      points: ['Pinceau et gomme', 'Fusion adoucie avec l’original', 'Chaque retouche devient une version'],
-    },
     {
       key: 'score',
       eyebrow: 'Score & critique IA',
-      title: 'Un œil expert avant de publier',
+      title: 'Un regard d’expert avant de publier',
       text: 'Lisibilité en petit, contraste, point focal, émotion, curiosité, lisibilité mobile : chaque critère est noté et justifié, avec des retouches suggérées applicables en un clic.',
       points: ['6 critères notés sur 10', 'Retouches suggérées en un clic', 'En français ou en anglais'],
     },
@@ -145,22 +150,22 @@ const fr = {
     ],
   },
   bento: {
-    title: 'Pensé pour aller vite, avec tout ce qu’il faut autour',
+    title: 'Et tout ce qu’il faut autour',
     items: {
       people: { title: 'Vos visages, fidèles', text: 'Même visage d’une image à l’autre. Jusqu’à 5 personnes par miniature, avec leurs angles et leurs expressions.' },
       brand: { title: 'Brand kit', text: 'Couleurs, typo, logo, et un profil de style extrait de vos meilleures miniatures.' },
-      text: { title: 'Texte net ou espace libre', text: 'L’IA écrit le texte, ou laisse la place propre pour l’ajouter vous-même.' },
+      text: { title: 'Texte net avec tous les modèles', text: 'Avec Pro ou Nano Banana 2, l’IA écrit un titre net, ou laisse la place pour le vôtre.' },
       local: { title: '100 % local', text: 'Projets, versions et visages restent dans votre navigateur. Sauvegarde zip en un clic.' },
       pwa: { title: 'Installable', text: 'Une vraie app, même hors ligne pour consulter votre bibliothèque.' },
       keys: { title: 'Votre clé, vos règles', text: 'Replicate, Gemini ou OpenRouter, mémorisée ou juste pour la session.' },
     },
   },
   agents: {
-    eyebrow: 'Nouveau · Agents IA (MCP)',
-    title: 'Laissez Claude faire vos miniatures.',
+    eyebrow: 'Agents IA (MCP)',
+    title: 'Ou laissez Claude s’en charger.',
     text: 'Branchez Claude Code, Claude Desktop, Cursor ou tout agent compatible MCP : il pilote le studio ouvert dans votre navigateur, du brief à l’export, pendant que vous regardez.',
     points: [
-      'Brief, génération, retouches par zone, score, classement, export',
+      'Brief, génération, retouches calque par calque, score, classement, export',
       'Chaque action s’affiche en direct dans le studio : vous gardez la main',
       'Vos clés et vos images ne quittent pas votre navigateur',
       'Une skill lui apprend les règles d’une miniature qui se clique',
@@ -173,12 +178,12 @@ const fr = {
       tools: [
         'new_project  « Apprendre Rust en 10 minutes »',
         'set_people   1 personne',
-        'generate     style tech · nano-banana-2',
+        'generate     style tech · nano-banana-3 · calques',
         'score_thumbnail  → 71/100',
-        'edit_thumbnail   « titre plus gros » · zone du haut',
+        'update_layer     titre · taille +20 % · contour noir',
         'export_thumbnail → miniature-youtube.jpg',
       ],
-      answer: 'C’est prêt : le titre se lit sur mobile et le coin de la durée est libre. Exportée en 1280×720, prête pour YouTube Studio.',
+      answer: 'C’est prêt : titre agrandi sur son calque, lisible sur mobile, coin de la durée libre. Exportée en 1280×720, prête pour YouTube Studio.',
     },
   },
   start: {
@@ -188,10 +193,10 @@ const fr = {
     steps: [
       { title: 'Créez une clé d’API', text: 'Chez Google AI Studio (Gemini), Replicate ou OpenRouter. Quelques clics, avec votre compte Google ou GitHub.' },
       { title: 'Collez-la dans le studio', text: 'Elle reste dans votre navigateur, mémorisée ou seulement pour la session.' },
-      { title: 'Écrivez un brief, générez', text: 'Quatre variantes en une trentaine de secondes. Retouchez, comparez, exportez.' },
+      { title: 'Décrivez votre vidéo, générez', text: 'Vos variantes arrivent en quelques dizaines de secondes. Retouchez, comparez, exportez.' },
     ],
     links: { gemini: 'Clé Google AI Studio', replicate: 'Clé Replicate', openrouter: 'Clé OpenRouter' },
-    cost: 'Environ 0,07 à 0,15 $ par image : 100 miniatures coûtent 7 à 15 $.',
+    cost: 'Nano Banana 3 : environ 0,03 $ l’image en 1K. Une miniature en calques coûte un peu plus, environ 0,10 à 0,20 $, car chaque calque image est facturé.',
   },
   maker: {
     eyebrow: 'Par un créateur, pour les créateurs',
@@ -201,15 +206,15 @@ const fr = {
     repo: 'Le code sur GitHub',
   },
   pricing: {
-    title: 'Payez les images, pas un abonnement',
-    subtitle: 'NanoThumbnail est gratuit. Vous réglez directement Replicate, Google ou OpenRouter, au prix coûtant.',
+    title: 'Payez vos images. Pas un abonnement.',
+    subtitle: 'Le studio est gratuit. Vous réglez Google, Replicate ou OpenRouter au prix coûtant : 100 miniatures en calques reviennent à environ 10 à 20 $, une seule fois.',
     ours: {
       name: 'NanoThumbnail',
       price: 'Gratuit',
       unit: 'pour toujours',
-      note: 'Vous payez seulement les images, au fournisseur : environ 0,07 $ (Nano Banana 2, 1K) à 0,15 $ (Nano Banana Pro).',
+      note: 'Seulement les images, payées au fournisseur : environ 0,03 $ (Nano Banana 3, 1K) à 0,15 $ (Nano Banana Pro) l’image.',
       features: ['Toutes les fonctionnalités', 'Votre clé Replicate, Gemini ou OpenRouter', 'Aucune commission', 'Données locales'],
-      cta: 'Commencer',
+      cta: 'Créer ma miniature',
     },
     theirs: {
       name: 'Outils SaaS de miniatures',
@@ -224,7 +229,11 @@ const fr = {
     items: [
       {
         q: 'YouTube Studio génère déjà des miniatures. Pourquoi NanoThumbnail ?',
-        a: 'L’assistant de YouTube Studio peut vous proposer une miniature. NanoThumbnail est un atelier dédié : retouche phrase par phrase qui garde le visage intact, retouche par zone, aperçu dans le fil avec les zones de sécurité, critique notée, 14 styles, vos visages et votre brand kit, et le choix du modèle. Les deux se complètent : vos meilleures variantes s’exportent vers «\u00a0Tester et comparer\u00a0».',
+        a: 'L’assistant de YouTube Studio peut vous proposer une miniature. NanoThumbnail est un atelier dédié : miniatures en calques éditables, retouche phrase par phrase qui garde le visage intact, retouche par zone, aperçu dans le fil avec les zones de sécurité, critique notée, 14 styles, vos visages et votre brand kit, et le choix du modèle. Les deux se complètent : vos meilleures variantes s’exportent vers «\u00a0Tester et comparer\u00a0».',
+      },
+      {
+        q: 'Pourquoi pas Canva, Photoshop ou ChatGPT ?',
+        a: 'Canva et Photoshop ont des calques, mais tout se fait à la main : trouver le décor, détourer, poser le titre. Les générateurs d’images comme ChatGPT créent tout d’un coup, mais livrent une image plate : pour changer un mot ou le décor, on régénère, et le reste change avec. NanoThumbnail génère la miniature puis vous la rend en calques : chaque élément se retouche seul, à la main ou d’une phrase.',
       },
       {
         q: 'C’est vraiment gratuit ?',
@@ -248,11 +257,11 @@ const fr = {
       },
       {
         q: 'Faut-il une carte bancaire ?',
-        a: 'Oui, chez le fournisseur : la génération d’images n’est pas incluse dans l’offre gratuite de l’API Gemini, il faut activer la facturation sur le projet Google de votre clé. Replicate facture aussi à l’usage, OpenRouter fonctionne avec des crédits prépayés. Comptez environ 0,07 à 0,15 $ par image.',
+        a: 'Oui, chez le fournisseur : la génération d’images n’est pas incluse dans l’offre gratuite de l’API Gemini, il faut activer la facturation sur le projet Google de votre clé. Replicate facture aussi à l’usage, OpenRouter fonctionne avec des crédits prépayés. Comptez environ 0,03 à 0,15 $ par image selon le modèle, un peu plus pour une miniature en calques.',
       },
       {
         q: 'Combien de temps pour une miniature ?',
-        a: 'Une trentaine de secondes pour quatre variantes avec Nano Banana 2 en 1K, un peu plus avec Nano Banana Pro ou en 4K. Une retouche prend à peu près le même temps.',
+        a: 'Une trentaine de secondes pour quatre variantes avec Nano Banana 2 en 1K. Une miniature en calques avec Nano Banana 3 prend un peu plus longtemps, comme Nano Banana Pro ou la 4K. Retoucher un seul calque est en général plus rapide que tout régénérer.',
       },
       {
         q: 'Ça marche sur mobile ?',
@@ -272,7 +281,7 @@ const fr = {
       },
     ],
   },
-  cta: { title: 'Votre prochaine miniature commence ici.', subtitle: 'Collez votre clé, écrivez un brief, générez. C’est tout.', button: 'Ouvrir le studio' },
+  cta: { title: 'Votre prochaine miniature va claquer.', subtitle: 'Une clé Gemini, une phrase, et vos calques sont là. Gratuit, open source, sans compte chez nous.', button: 'Créer ma miniature' },
   alts: {
     layers: 'Éditeur de calques : la miniature « 7 jours seul » sur fond de volcan, la liste des calques (titre, flèche, explorateur, volcan) et le champ « Modifier ce calque avec l’IA »',
     explode: 'Miniature « 7 jours seul » décomposée en calques : le fond de banquise, l’explorateur détouré, la flèche rouge et le titre en texte',
@@ -286,7 +295,7 @@ const fr = {
     concepts: 'Assistant de concepts : trois propositions différentes pour la même vidéo',
     commands: 'Palette de commandes ⌘K',
     compare: 'Vue Comparer : trois variantes classées par l’IA avec leurs justifications',
-    og: 'NanoThumbnail — des miniatures YouTube générées avec l’IA, dans tous les styles',
+    og: 'NanoThumbnail — l’éditeur IA de miniatures YouTube, calque par calque',
   },
   footer: { made: 'Un projet open source de', legal: 'Mentions légales', privacy: 'Confidentialité', terms: 'CGU' },
 };
@@ -295,24 +304,30 @@ type Dict = typeof fr;
 
 const en: Dict = {
   meta: {
-    title: 'NanoThumbnail — Open-source AI studio for YouTube thumbnails',
+    title: 'NanoThumbnail — The AI YouTube thumbnail editor, layer by layer',
     description:
-      'Generate, edit layer by layer and test YouTube thumbnails with Nano Banana. Free, open source, local-first: your key, your images, your browser.',
+      'Generate YouTube thumbnails already split into layers with Nano Banana 3, then change the scene, the subject or the title with one sentence. Free, open source, local-first.',
   },
-  nav: { layers: 'Editor', features: 'Features', gallery: 'Gallery', pricing: 'Pricing', faq: 'FAQ', agents: 'AI agents', open: 'Open the studio', github: 'GitHub', switchLang: 'Français' },
+  nav: { layers: 'Editor', features: 'Features', gallery: 'Gallery', pricing: 'Pricing', faq: 'FAQ', agents: 'AI agents', open: 'Make my thumbnail', github: 'GitHub', switchLang: 'Français' },
   hero: {
-    badge: 'New: Nano Banana 3 and layered thumbnails',
-    title: 'The YouTube thumbnail editor,',
+    badge: 'New · Nano Banana 3: thumbnails arrive as layers',
+    title: 'YouTube thumbnails that pop,',
     titleAccent: 'layer by layer.',
     subtitle:
-      'Nano Banana 3 generates your thumbnail already split up: the scene, the cut-out subject, the title as real text. Edit any layer by hand, or with one sentence to the AI: everything else stays pixel-identical.',
-    cta: 'Open the editor — free',
+      'Describe your video: the AI delivers a thumbnail already split up — scene, cut-out subject, title as real text. Swap the background with one sentence, fix the title with your keyboard. Everything else stays pixel-identical.',
+    cta: 'Make my thumbnail — free',
     secondary: 'See the demo',
-    trust: ['Free & open source', 'No sign-up with us', 'Your images stay with you'],
+    trust: ['Free & open source', 'No account with us', 'From $0.03 per image, paid to Google'],
     planes: { background: 'Background', subject: 'Cut-out subject', element: 'Element', title: 'Title · editable text' },
   },
+  stats: [
+    { value: '1 sentence', label: 'to change the scene, an expression or an object' },
+    { value: '0 pixels', label: 'changed outside the edited layer' },
+    { value: '14', label: 'ready-made styles, from Gaming to Podcast' },
+    { value: '$0.03', label: 'per Nano Banana 3 image at 1K, no subscription' },
+  ],
   swap: {
-    eyebrow: 'AI on one layer',
+    eyebrow: 'Demo · AI on one layer',
     title: 'Change the scene. Keep the rest.',
     text: 'Select the Background layer and describe another scene: Nano Banana 3 regenerates that layer only. The explorer, the arrow and the title stay pixel-identical.',
     prompt: 'Background',
@@ -324,11 +339,28 @@ const en: Dict = {
     ],
     note: 'Same goes for a subject (another expression, another outfit) or for adding a cut-out element on its own layer.',
   },
+  versus: {
+    eyebrow: 'Why NanoThumbnail',
+    title: 'No Photoshop. No slot machine.',
+    text: 'Editing apps give you layers, but you do everything by hand. AI image generators do everything, but in one flat image: one typo in the title and you re-roll the lot. NanoThumbnail does both.',
+    columns: [
+      { name: 'Classic editing', hint: 'Photoshop, Canva…' },
+      { name: 'AI image generators', hint: 'One flat image' },
+      { name: 'NanoThumbnail', hint: 'AI + real layers' },
+    ],
+    rows: [
+      { label: 'Creates the thumbnail from a brief', cells: [false, true, true] },
+      { label: 'Separate layers: background, subject, title', cells: [true, false, true] },
+      { label: 'Title as real, fixable text', cells: [true, false, true] },
+      { label: 'Change one element, keep the rest', cells: ['By hand', false, 'With one sentence'] },
+      { label: 'YouTube feed preview and score before publishing', cells: [false, false, true] },
+    ],
+  },
   layers: {
     eyebrow: 'The editor',
     name: 'Editable layered thumbnails',
-    title: 'Everything you need to finish a thumbnail, right in your browser.',
-    text: 'With Nano Banana 3, your thumbnail arrives already split: a background, cut-out subjects and a title as real, editable text. Fix a typo, switch fonts or swap the whole scene without re-rolling the image.',
+    title: 'A real editor. Not another generator.',
+    text: 'Everything you need to finish a thumbnail without opening Photoshop: your layers, real text, effects, and AI when you need it, on the layer you pick.',
     points: [
       'Layers from the first generation: background, cut-out subjects, title as text',
       'AI on one layer only: new background, different expression, added element, 4K upscale. Everything else stays pixel-identical',
@@ -350,13 +382,13 @@ const en: Dict = {
     ],
   },
   studio: {
-    eyebrow: 'And the whole studio around it',
-    title: 'From brief to A/B test, on one screen',
+    eyebrow: 'The studio',
+    title: 'From brief to A/B test, without switching tabs',
     subtitle: 'Brief on the left, image in the middle, iteration on the right. Every version is kept in the project filmstrip.',
   },
   gallery: {
     eyebrow: 'Gallery',
-    title: 'A style for every niche',
+    title: 'Your niche already has its style',
     subtitle: 'Every one of these thumbnails was generated in NanoThumbnail from a few-line brief, using one of the 14 ready-made styles, sometimes followed by an edit or two.',
     note: 'Need a version in another language? One edit does it: “Replace the text with…”',
     titles: {
@@ -376,24 +408,7 @@ const en: Dict = {
       podcast: 'She quit everything at 50 to open a bakery',
     },
   },
-  iterate: {
-    eyebrow: 'Conversational edits',
-    title: 'Stop re-rolling. Start editing.',
-    subtitle: 'Describe what’s wrong in one sentence. The face, lighting and composition stay the same — only what you ask for changes.',
-    steps: [
-      { label: 'Generation', text: '“Reaction + object” style, text “MINI ?!”' },
-      { label: 'Edit', text: '“Add a big red arrow pointing at the phone”' },
-      { label: 'Edit', text: '“Make the text bright yellow with a black outline”' },
-    ],
-  },
   rows: [
-    {
-      key: 'mask',
-      eyebrow: 'Area edits',
-      title: 'Paint. Describe. Only that area changes.',
-      text: 'Something’s off? Brush over it and say what you want. Everything outside the selection is kept pixel-for-pixel — guaranteed, not hoped for.',
-      points: ['Brush and eraser', 'Feathered blend with the original', 'Every edit becomes a version'],
-    },
     {
       key: 'score',
       eyebrow: 'AI score & critique',
@@ -435,22 +450,22 @@ const en: Dict = {
     ],
   },
   bento: {
-    title: 'Built for speed, with everything around it',
+    title: 'And everything around it',
     items: {
       people: { title: 'Faithful faces', text: 'The same face from one image to the next. Up to 5 people per thumbnail, with their angles and expressions.' },
       brand: { title: 'Brand kit', text: 'Colours, type, logo, and a style profile distilled from your best thumbnails.' },
-      text: { title: 'Crisp text or clean space', text: 'The AI writes the text, or leaves clean space for you to add it.' },
+      text: { title: 'Crisp text with every model', text: 'With Pro or Nano Banana 2, the AI writes a crisp title, or leaves room for yours.' },
       local: { title: '100% local', text: 'Projects, versions and faces stay in your browser. One-click zip backup.' },
       pwa: { title: 'Installable', text: 'A real app, even offline to browse your library.' },
       keys: { title: 'Your key, your rules', text: 'Replicate, Gemini or OpenRouter, remembered or just for the session.' },
     },
   },
   agents: {
-    eyebrow: 'New · AI agents (MCP)',
-    title: 'Let Claude make your thumbnails.',
+    eyebrow: 'AI agents (MCP)',
+    title: 'Or let Claude handle it.',
     text: 'Connect Claude Code, Claude Desktop, Cursor or any MCP-capable agent: it drives the studio open in your browser, from brief to export, while you watch.',
     points: [
-      'Brief, generation, area edits, scoring, ranking, export',
+      'Brief, generation, layer-by-layer edits, scoring, ranking, export',
       'Every action shows up live in the studio: you stay in control',
       'Your keys and images never leave your browser',
       'A skill teaches it what makes a thumbnail get clicked',
@@ -463,12 +478,12 @@ const en: Dict = {
       tools: [
         'new_project  “Learn Rust in 10 minutes”',
         'set_people   1 person',
-        'generate     style tech · nano-banana-2',
+        'generate     style tech · nano-banana-3 · layers',
         'score_thumbnail  → 71/100',
-        'edit_thumbnail   “bigger title” · top area',
+        'update_layer     title · size +20% · black outline',
         'export_thumbnail → youtube-thumbnail.jpg',
       ],
-      answer: 'Done: the title reads on a phone and the duration corner is clear. Exported at 1280×720, ready for YouTube Studio.',
+      answer: 'Done: title enlarged on its own layer, readable on a phone, duration corner clear. Exported at 1280×720, ready for YouTube Studio.',
     },
   },
   start: {
@@ -478,10 +493,10 @@ const en: Dict = {
     steps: [
       { title: 'Create an API key', text: 'On Google AI Studio (Gemini), Replicate or OpenRouter. A few clicks with your Google or GitHub account.' },
       { title: 'Paste it in the studio', text: 'It stays in your browser, remembered or just for the session.' },
-      { title: 'Write a brief, generate', text: 'Four variants in about thirty seconds. Edit, compare, export.' },
+      { title: 'Describe your video, generate', text: 'Your variants arrive within seconds to a minute. Edit, compare, export.' },
     ],
     links: { gemini: 'Google AI Studio key', replicate: 'Replicate key', openrouter: 'OpenRouter key' },
-    cost: 'About $0.07 to $0.15 per image: 100 thumbnails cost $7 to $15.',
+    cost: 'Nano Banana 3: about $0.03 per image at 1K. A layered thumbnail costs a bit more, about $0.10 to $0.20, since every image layer is billed.',
   },
   maker: {
     eyebrow: 'By a creator, for creators',
@@ -491,15 +506,15 @@ const en: Dict = {
     repo: 'The code on GitHub',
   },
   pricing: {
-    title: 'Pay for images, not a subscription',
-    subtitle: 'NanoThumbnail is free. You pay Replicate, Google or OpenRouter directly, at cost.',
+    title: 'Pay for images. Not a subscription.',
+    subtitle: 'The studio is free. You pay Google, Replicate or OpenRouter at cost: 100 layered thumbnails come to roughly $10 to $20, once.',
     ours: {
       name: 'NanoThumbnail',
       price: 'Free',
       unit: 'forever',
-      note: 'You only pay for images, to the provider: about $0.07 (Nano Banana 2, 1K) to $0.15 (Nano Banana Pro).',
+      note: 'Only the images, paid to the provider: about $0.03 (Nano Banana 3, 1K) to $0.15 (Nano Banana Pro) per image.',
       features: ['Every feature', 'Your Replicate, Gemini or OpenRouter key', 'No markup', 'Local data'],
-      cta: 'Get started',
+      cta: 'Make my thumbnail',
     },
     theirs: {
       name: 'SaaS thumbnail tools',
@@ -514,7 +529,11 @@ const en: Dict = {
     items: [
       {
         q: 'YouTube Studio already generates thumbnails. Why NanoThumbnail?',
-        a: 'YouTube Studio’s assistant can suggest a thumbnail. NanoThumbnail is a dedicated workshop: sentence-by-sentence edits that keep the face intact, area edits, feed preview with safe zones, a scored critique, 14 styles, your faces and brand kit, and your choice of model. The two work together: your best variants export straight to Test & Compare.',
+        a: 'YouTube Studio’s assistant can suggest a thumbnail. NanoThumbnail is a dedicated workshop: editable layered thumbnails, sentence-by-sentence edits that keep the face intact, area edits, feed preview with safe zones, a scored critique, 14 styles, your faces and brand kit, and your choice of model. The two work together: your best variants export straight to Test & Compare.',
+      },
+      {
+        q: 'Why not Canva, Photoshop or ChatGPT?',
+        a: 'Canva and Photoshop have layers, but everything is done by hand: finding the scene, cutting out, placing the title. Image generators like ChatGPT create everything at once, but hand you a flat image: to change a word or the scene you regenerate, and everything else changes with it. NanoThumbnail generates the thumbnail, then gives it back as layers: each element can be edited on its own, by hand or with one sentence.',
       },
       {
         q: 'Is it really free?',
@@ -538,11 +557,11 @@ const en: Dict = {
       },
       {
         q: 'Do I need a credit card?',
-        a: 'Yes, with the provider: image generation isn’t part of the Gemini API free tier, so billing must be enabled on your key’s Google project. Replicate also bills per use, OpenRouter uses prepaid credits. Expect about $0.07 to $0.15 per image.',
+        a: 'Yes, with the provider: image generation isn’t part of the Gemini API free tier, so billing must be enabled on your key’s Google project. Replicate also bills per use, OpenRouter uses prepaid credits. Expect about $0.03 to $0.15 per image depending on the model, a bit more for a layered thumbnail.',
       },
       {
         q: 'How long does a thumbnail take?',
-        a: 'About thirty seconds for four variants with Nano Banana 2 at 1K, a bit longer with Nano Banana Pro or at 4K. An edit takes roughly the same time.',
+        a: 'About thirty seconds for four variants with Nano Banana 2 at 1K. A layered thumbnail with Nano Banana 3 takes a bit longer, like Nano Banana Pro or 4K. Editing a single layer is usually faster than regenerating everything.',
       },
       {
         q: 'Does it work on mobile?',
@@ -562,7 +581,7 @@ const en: Dict = {
       },
     ],
   },
-  cta: { title: 'Your next thumbnail starts here.', subtitle: 'Paste your key, write a brief, generate. That’s it.', button: 'Open the studio' },
+  cta: { title: 'Your next thumbnail is going to pop.', subtitle: 'A Gemini key, one sentence, and your layers are there. Free, open source, no account with us.', button: 'Make my thumbnail' },
   alts: {
     layers: 'Layer editor: the “7 days alone” thumbnail on a volcano background, the layer list (title, arrow, explorer, volcano) and the “Edit this layer with AI” field',
     explode: '“7 days alone” thumbnail split into layers: the ice-shelf background, the cut-out explorer, the red arrow and the title as text',
@@ -576,7 +595,7 @@ const en: Dict = {
     concepts: 'Concept assistant: three different proposals for the same video',
     commands: '⌘K command palette',
     compare: 'Compare view: three variants ranked by the AI with their reasons',
-    og: 'NanoThumbnail — AI-generated YouTube thumbnails in every style',
+    og: 'NanoThumbnail — the AI YouTube thumbnail editor, layer by layer',
   },
   footer: { made: 'An open-source project by', legal: 'Legal notice', privacy: 'Privacy', terms: 'Terms' },
 };
