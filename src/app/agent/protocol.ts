@@ -234,7 +234,7 @@ export const STUDIO_TOOLS: ToolDef[] = [
   {
     name: 'get_layers',
     description:
-      'Layers of a layered thumbnail, bottom → top: id, name, kind (image|text), role (background|subject|element), visibility, position and size in document units (doc width×height, usually 1280×720), effects; for text: lines with font sizes, font, weight, fill and an approximate bbox. Call before any layer tool. Flat image → make_editable first.',
+      'Layers of a layered thumbnail, bottom → top: id, name, kind (image|text), role (background|subject|element), visibility, position and size in document units (doc width×height, e.g. 1920×1080: always read it, never assume), effects; for text: lines with font sizes, font, weight, fill and an approximate bbox. Call before any layer tool. Flat image → make_editable first.',
     inputSchema: obj({ id }),
   },
   {

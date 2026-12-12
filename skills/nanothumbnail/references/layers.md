@@ -11,7 +11,7 @@ A layered thumbnail is a stack of editable layers instead of one flat bitmap: a 
 
 ## Reading the stack
 
-`get_layers({ id })` returns the document size (usually 1280×720 units, regardless of the image's pixel size) and the layers **bottom → top** (index 0 = background):
+`get_layers({ id })` returns the document size (e.g. 1920×1080 units, regardless of the image's pixel size: always read it, never assume) and the layers **bottom → top** (index 0 = background):
 
 - image layers: `role` (background | subject | element), `x`, `y` (top-left), `width`, `height` (already scaled), `scale`, `rotation`;
 - text layers: `lines` (text, `fontSize`, `dx`/`dy` offsets of each baseline from the layer origin `x`, `y`), `font`, `weight`, `fill` (hex or gradient), `effects`, and `bboxApprox` — a rough box (glyph widths are estimated) good enough to check it clears a face or the bottom-right badge zone.
