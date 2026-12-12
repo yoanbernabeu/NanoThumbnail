@@ -349,6 +349,12 @@ export const en = {
         lighting: 'Stronger rim lighting so it pops from the background',
         outfit: 'Change the outfit to a plain black t-shirt',
       },
+      element: {
+        bigger: 'Bigger and more visible',
+        glossy: 'Glossy 3D style',
+        red: 'Bright red with a white outline',
+        glow: 'Add a neon glow around it',
+      },
       addElement: 'Add an element',
       addPlaceholder: 'E.g. a big red arrow, a 3D shocked emoji…',
       elements: {

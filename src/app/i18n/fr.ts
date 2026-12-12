@@ -351,6 +351,12 @@ export const fr: Dict = {
         lighting: 'Éclairage de contour plus fort pour le détacher du fond',
         outfit: 'Remplace la tenue par un t-shirt noir uni',
       },
+      element: {
+        bigger: 'Plus grand et plus visible',
+        glossy: 'Style 3D brillant',
+        red: 'Rouge vif avec un contour blanc',
+        glow: 'Ajoute une lueur néon autour',
+      },
       addElement: 'Ajouter un élément',
       addPlaceholder: 'Ex. : grosse flèche rouge, emoji 3D choqué…',
       elements: {

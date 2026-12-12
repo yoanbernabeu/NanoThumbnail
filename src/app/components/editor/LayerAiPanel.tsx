@@ -19,6 +19,14 @@ import { useT, type TKey } from '../../i18n';
 
 const BACKGROUND_EDITS = ['darker', 'blur', 'neon', 'studio', 'gradient'] as const;
 const SUBJECT_EDITS = ['surprised', 'smile', 'pointing', 'lighting', 'outfit'] as const;
+const ELEMENT_EDITS = ['bigger', 'glossy', 'red', 'glow'] as const;
+
+/** Quick-edit keys and their i18n group for an image layer's role. */
+function quickEdits(role: 'background' | 'subject' | 'element') {
+  if (role === 'background') return { group: 'background', keys: BACKGROUND_EDITS };
+  if (role === 'element') return { group: 'element', keys: ELEMENT_EDITS };
+  return { group: 'subject', keys: SUBJECT_EDITS };
+}
 const ELEMENT_PRESETS = ['arrow', 'emoji', 'question', 'money', 'fire'] as const;
 
 function Chip({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
@@ -156,8 +164,8 @@ export function LayerAiPanel({ gen, onEdit }: { gen: Generation; onEdit: (instru
             {isBackground && (
               <Chip label={t('layers.ai.newBackground')} disabled={busy} onClick={() => regenerateBackground('')} />
             )}
-            {(isBackground ? BACKGROUND_EDITS : SUBJECT_EDITS).map((key) => {
-              const label = t(`layers.ai.${isBackground ? 'background' : 'subject'}.${key}` as TKey);
+            {quickEdits(layer.role).keys.map((key) => {
+              const label = t(`layers.ai.${quickEdits(layer.role).group}.${key}` as TKey);
               return <Chip key={key} label={label} disabled={busy} onClick={() => onEdit(label)} />;
             })}
           </div>
@@ -229,8 +237,8 @@ function ImageLayerPrompt({ layer, busy }: { layer: ImageLayer; busy: boolean })
       </div>
       <div className="flex flex-wrap gap-1.5">
         {isBackground && <Chip label={t('layers.ai.newBackground')} disabled={busy} onClick={() => regenerateBackground('')} />}
-        {(isBackground ? BACKGROUND_EDITS : SUBJECT_EDITS).slice(0, 3).map((key) => {
-          const label = t(`layers.ai.${isBackground ? 'background' : 'subject'}.${key}` as TKey);
+        {quickEdits(layer.role).keys.slice(0, 3).map((key) => {
+          const label = t(`layers.ai.${quickEdits(layer.role).group}.${key}` as TKey);
           return <Chip key={key} label={label} disabled={busy} onClick={() => submit(label)} />;
         })}
         <Chip label={t('layers.ai.upscale')} disabled={busy} onClick={() => upscaleLayer(layer.id)} />

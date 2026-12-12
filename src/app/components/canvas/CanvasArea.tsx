@@ -69,7 +69,7 @@ function JobChip({ job }: { job: Job }) {
     >
       {failed ? <AlertCircle className="size-3.5" /> : <Loader2 className="size-3.5 animate-spin text-primary" />}
       <span className="max-w-64 truncate">
-        {failed ? job.error || t('canvas.failed') : `${job.kind === 'generate' ? t('brief.generating') : job.kind === 'layers' ? t('layers.makeEditable') : t('iterate.edit')} ${t('common.seconds', { n: Math.round(job.elapsed / 1000) })}`}
+        {failed ? job.error || t('canvas.failed') : `${job.kind === 'generate' ? t('brief.generating') : job.kind === 'layers' && !job.layerEdit ? t('layers.makeEditable') : t('iterate.edit')} ${t('common.seconds', { n: Math.round(job.elapsed / 1000) })}`}
       </span>
       <Button
         variant="ghost"
@@ -130,7 +130,7 @@ function ImageView({ gen, tool, brushSize, clearSignal }: { gen: Generation; too
 function ImageActions({ gen }: { gen: Generation }) {
   const t = useT();
   const { toggleFavorite, removeGeneration, addRef, saveToLibrary, reuse, makeEditable, jobs } = useWorkspace();
-  const decomposing = jobs.some((j) => j.status === 'running' && j.kind === 'layers' && j.parentId === gen.id);
+  const decomposing = jobs.some((j) => j.status === 'running' && j.kind === 'layers' && !j.layerEdit && j.parentId === gen.id);
   return (
     <>
       {!gen.doc && (

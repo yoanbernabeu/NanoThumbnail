@@ -33,6 +33,8 @@ export interface Job {
   startedAt: number;
   elapsed: number;
   parentId?: string;
+  /** AI edit of one or more layers (vs. decomposing a flat image, also kind 'layers'). */
+  layerEdit?: boolean;
   error?: string;
   controller: AbortController;
 }
@@ -369,6 +371,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       startedAt: Date.now(),
       elapsed: 0,
       parentId: fresh.id,
+      layerEdit: true,
       controller: new AbortController(),
     };
     set({ jobs: [...get().jobs, job] });
