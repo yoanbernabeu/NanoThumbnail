@@ -18,7 +18,6 @@ const fr = {
     cta: 'Créer ma miniature — gratuit',
     secondary: 'Voir la démo',
     trust: ['Gratuit & open source', 'Aucun compte chez nous', 'Dès 0,03 $ l’image, payés à Google'],
-    planes: { background: 'Fond', subject: 'Sujet détouré', element: 'Élément', title: 'Titre · texte éditable' },
   },
   stats: [
     { value: '1 phrase', label: 'pour changer le décor, une expression ou un objet' },
@@ -318,7 +317,6 @@ const en: Dict = {
     cta: 'Make my thumbnail — free',
     secondary: 'See the demo',
     trust: ['Free & open source', 'No account with us', 'From $0.03 per image, paid to Google'],
-    planes: { background: 'Background', subject: 'Cut-out subject', element: 'Element', title: 'Title · editable text' },
   },
   stats: [
     { value: '1 sentence', label: 'to change the scene, an expression or an object' },

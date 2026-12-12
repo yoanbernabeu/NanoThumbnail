@@ -71,10 +71,10 @@ const starsLabel = stars === undefined ? undefined : new Intl.NumberFormat(lang,
 
 // Hero: the "7 days alone" thumbnail exported layer by layer from the studio (full-canvas transparent PNGs).
 const planes = [
-  { z: 0, src: img('layer-bg.webp'), label: c.hero.planes.background },
-  { z: 1, src: img('layer-host.webp'), label: c.hero.planes.subject },
-  { z: 2, src: img('layer-arrow.webp'), label: c.hero.planes.element },
-  { z: 3, src: shot('layer-title'), label: c.hero.planes.title },
+  { z: 0, src: img('layer-bg.webp') },
+  { z: 1, src: img('layer-host.webp') },
+  { z: 2, src: img('layer-arrow.webp') },
+  { z: 3, src: shot('layer-title') },
 ];
 // Background swap demo: the same thumbnail with four backgrounds regenerated in the studio.
 const scenes = c.swap.scenes.map((scene) => ({ ...scene, src: shot(`swap-${scene.key}`) }));
@@ -170,7 +170,7 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
 
     <!-- Layer stack: the thumbnail tips over into an isometric view and its layers lift apart as you scroll -->
     <div class="lp-hero-track" data-scrub="hero">
-    <figure class="lp-hero-sticky relative mx-auto mt-16 mb-16 max-w-5xl px-6 md:mb-24 lg:mb-32 [--gap:52px] [--shift:-9%] [perspective:2400px] sm:[--shift:0%] sm:mt-24 md:[--gap:96px] lg:[--gap:132px]">
+    <figure class="lp-hero-sticky relative mx-auto mt-16 mb-16 max-w-5xl px-6 md:mb-24 lg:mb-32 [--gap:52px] [perspective:2400px] sm:mt-24 md:[--gap:96px] lg:[--gap:132px]">
       <div aria-hidden="true" class="absolute inset-x-16 top-1/4 bottom-[10%] rounded-[3rem] bg-primary/30 blur-[100px]"></div>
       <div class="lp-stack relative aspect-video [transform-style:preserve-3d]">
         {
@@ -189,10 +189,6 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
                 class:list={['absolute inset-0 size-full rounded-xl object-cover', plane.z === 0 && 'shadow-2xl']}
               />
               <span class:list={['lp-plane-ui pointer-events-none absolute inset-0 rounded-xl ring-1 ring-white/40', plane.z > 0 && 'bg-white/[0.05]']} />
-              <span class="lp-label absolute top-1/2 left-full ml-4 flex items-center gap-2 text-xs font-medium whitespace-nowrap text-white sm:ml-6 sm:text-sm">
-                <span class="h-px w-6 bg-white/40 sm:w-10"></span>
-                <span class="rounded-full bg-primary px-2.5 py-1 text-primary-foreground shadow-lg">{plane.label}</span>
-              </span>
             </div>
           ))
         }
@@ -914,15 +910,9 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
   /* Isometric view: the thumbnail tips back (rotateX) and turns (rotateZ), then each layer lifts along its
      normal. Layers are centred on the middle of the stack (z − 1.5) so it grows both ways and stays framed. */
   .lp-stack {
-    transform: translateX(calc(var(--shift, 0%) * var(--e, 0))) rotateX(calc(56deg * var(--e, 0))) rotateZ(calc(-30deg * var(--e, 0))) scale(calc(1 - 0.34 * var(--e, 0)));
+    transform: rotateX(calc(56deg * var(--e, 0))) rotateZ(calc(-30deg * var(--e, 0))) scale(calc(1 - 0.34 * var(--e, 0)));
   }
   .lp-plane { transform: translateZ(calc((var(--z) - 1.5) * var(--gap) * var(--e, 0))); }
-  /* Labels face the camera: the inverse of the stack's rotation, applied inside the plane. */
-  .lp-label {
-    opacity: var(--u, 0);
-    transform: translateY(-50%) rotateZ(calc(30deg * var(--e, 0))) rotateX(calc(-56deg * var(--e, 0)));
-    transform-origin: left center;
-  }
   .lp-plane-ui { opacity: var(--u, 0); }
   .lp-scene { clip-path: inset(0 calc((1 - var(--w, 0)) * 100%) 0 0); }
 
