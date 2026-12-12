@@ -51,6 +51,7 @@ function section(lang: SiteLang): string {
   const lines: string[] = [];
   lines.push(`## ${lang === 'fr' ? 'Version française' : 'English version'}`, '');
   lines.push(`### ${c.hero.title} ${c.hero.titleAccent}`, '', c.hero.subtitle, '');
+  lines.push(`### ${c.swap.eyebrow}: ${c.swap.title}`, '', c.swap.text, '', c.swap.note, '');
   lines.push(`### ${c.layers.eyebrow}: ${c.layers.title}`, '', c.layers.text, '', ...c.layers.points.map((p) => `- ${p}`), '', c.layers.note, '');
   lines.push(`### ${c.studio.title}`, '', c.studio.subtitle, '');
   lines.push(`### ${c.iterate.title}`, '', c.iterate.subtitle, '');

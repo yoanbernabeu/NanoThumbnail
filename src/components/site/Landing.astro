@@ -13,6 +13,12 @@ import {
   Palette,
   Type,
   Users,
+  Layers,
+  Layers2,
+  Blend,
+  ImagePlus,
+  Maximize2,
+  Languages,
   WandSparkles,
   X,
   Zap,
@@ -63,7 +69,16 @@ try {
 }
 const starsLabel = stars === undefined ? undefined : new Intl.NumberFormat(lang, { notation: 'compact' }).format(stars);
 
-const marquee = ['gaming', 'cinematic', 'minimal', 'clay', 'vlog', 'finance', 'story', 'hyper', 'podcast'].map((id) => g(id).src);
+// Hero: the "7 days alone" thumbnail exported layer by layer from the studio (full-canvas transparent PNGs).
+const planes = [
+  { z: 0, src: img('layer-bg.webp'), label: c.hero.planes.background },
+  { z: 1, src: img('layer-host.webp'), label: c.hero.planes.subject },
+  { z: 2, src: img('layer-arrow.webp'), label: c.hero.planes.element },
+  { z: 3, src: shot('layer-title'), label: c.hero.planes.title },
+];
+// Background swap demo: the same thumbnail with four backgrounds regenerated in the studio.
+const scenes = c.swap.scenes.map((scene) => ({ ...scene, src: shot(`swap-${scene.key}`) }));
+const cardIcons = { layers: Layers, type: Type, effects: Blend, wand: WandSparkles, add: ImagePlus, upscale: Maximize2, editable: Layers2, translate: Languages };
 const feedIds = ['tech', 'versus', 'ranking', 'gaming', 'finance'];
 const durations = ['10:42', '14:05', '18:31', '27:12', '12:48'];
 const feedCards = [
@@ -78,10 +93,8 @@ const btn =
 const btnPrimary = `${btn} bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90 hover:shadow-primary/40 h-11 px-6`;
 const btnOutline = `${btn} border bg-background/60 backdrop-blur hover:bg-accent h-11 px-6`;
 const featured = ['gaming', 'cinematic'];
-const chip = 'rounded-2xl border bg-card/85 p-3 shadow-2xl shadow-black/20 backdrop-blur-md';
 const eyebrow = 'text-sm font-medium text-primary';
 const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-5xl';
-const circumference = 2 * Math.PI * 16;
 ---
 
 <!-- Nav -->
@@ -115,7 +128,7 @@ const circumference = 2 * Math.PI * 16;
 </header>
 
 <main class="overflow-x-clip">
-  <!-- ─── Hero ─────────────────────────────────────────── -->
+  <!-- ─── Hero: the thumbnail pulled apart into its layers ─── -->
   <section class="relative">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -top-14 overflow-hidden">
       <div class="absolute top-[-12rem] left-1/2 h-[36rem] w-[64rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[140px]"></div>
@@ -127,10 +140,10 @@ const circumference = 2 * Math.PI * 16;
 
     <div class="relative mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6 sm:pt-24">
       <a
-        href="#layers"
+        href="#swap"
         class="inline-flex items-center gap-2 rounded-full border bg-card/60 py-1 pr-3 pl-1 text-xs font-medium text-muted-foreground backdrop-blur hover:text-foreground"
       >
-        <span class="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Zap class="size-3" fill="currentColor" /></span>
+        <span class="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Layers class="size-3" /></span>
         {c.hero.badge}
         <ArrowRight class="size-3" />
       </a>
@@ -141,7 +154,7 @@ const circumference = 2 * Math.PI * 16;
       <p class="mx-auto mt-6 max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">{c.hero.subtitle}</p>
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a href={appHref} class={btnPrimary}>{c.hero.cta} <ArrowRight class="size-4" /></a>
-        <a href="#iterate" class={btnOutline}>{c.hero.secondary} <ArrowDown class="size-4" /></a>
+        <a href="#swap" class={btnOutline}>{c.hero.secondary} <ArrowDown class="size-4" /></a>
       </div>
       <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
         {
@@ -155,157 +168,144 @@ const circumference = 2 * Math.PI * 16;
       </ul>
     </div>
 
-    <!-- Stage: the thumbnail with the studio's UI floating around it -->
-    <div class="relative mx-auto mt-16 max-w-4xl px-6 sm:mt-20">
-      <div class="relative">
-        <div aria-hidden="true" class="absolute -inset-6 rounded-[2rem] bg-primary/25 blur-2xl"></div>
-        <div class="relative overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10">
-          <Image
-            src={img('step-1.webp')}
-            alt=""
-            widths={[480, 768, 1024, 1280]}
-            sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
-            loading="eager"
-            class="aspect-video w-full object-cover"
-          />
-          <Image
-            src={img('step-2.webp')}
-            alt=""
-            widths={[480, 768, 1024, 1280]}
-            sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
-            loading="eager"
-            class="absolute inset-0 aspect-video w-full object-cover opacity-0 motion-safe:animate-hero-step-2"
-          />
-          <Image
-            src={img('step-3.webp')}
-            alt={c.alts.hero}
-            widths={[480, 768, 1024, 1280]}
-            sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
-            loading="eager"
-            fetchpriority="high"
-            class="absolute inset-0 aspect-video w-full object-cover motion-safe:animate-hero-step-3"
-          />
-        </div>
+    <!-- Layer stack: assembled → pulled apart in 3D → assembled (static and pulled apart without motion) -->
+    <figure class="relative mx-auto mt-16 max-w-5xl px-6 [--gap:56px] [perspective:2000px] sm:mt-24 md:[--gap:96px] lg:[--gap:150px]">
+      <div aria-hidden="true" class="absolute inset-x-16 top-1/4 bottom-[10%] rounded-[3rem] bg-primary/30 blur-[100px]"></div>
+      <div class="lp-stack relative aspect-video [transform-style:preserve-3d]">
+        {
+          planes.map((plane) => (
+            <div
+              class="lp-plane absolute inset-0 [transform-style:preserve-3d]"
+              style={`--z:${plane.z}`}
+            >
+              <Image
+                src={plane.src}
+                alt=""
+                widths={[640, 960, 1280, 1600]}
+                sizes="(min-width: 1024px) 976px, calc(100vw - 48px)"
+                loading="eager"
+                fetchpriority={plane.z === 0 ? 'high' : undefined}
+                class:list={['absolute inset-0 size-full rounded-xl object-cover', plane.z === 0 && 'shadow-2xl']}
+              />
+              <span class:list={['lp-plane-ui pointer-events-none absolute inset-0 rounded-xl ring-1 ring-white/60', plane.z > 0 && 'bg-white/[0.04]']} />
+              <span class="lp-plane-ui absolute -bottom-4 left-5 rounded-full bg-primary px-3 py-1 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-lg">
+                {plane.label}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+      <figcaption class="sr-only">{c.alts.explode}</figcaption>
+    </figure>
+  </section>
 
-        <!-- Score -->
-        <div class={`${chip} absolute -top-6 -left-4 hidden items-center gap-3 sm:flex lg:-left-20 motion-safe:animate-float`}>
-          <svg viewBox="0 0 40 40" class="size-11 -rotate-90">
-            <circle cx="20" cy="20" r="16" fill="none" stroke-width="4" class="stroke-muted"></circle>
-            <circle
-              cx="20"
-              cy="20"
-              r="16"
-              fill="none"
-              stroke-width="4"
-              stroke-linecap="round"
-              class="stroke-success"
-              stroke-dasharray={circumference}
-              stroke-dashoffset={circumference * (1 - c.hero.chips.scoreValue / 100)}></circle>
-          </svg>
-          <div class="text-left">
-            <p class="text-xs text-muted-foreground">{c.hero.chips.score}</p>
-            <p class="tabular text-lg leading-none font-semibold">{c.hero.chips.scoreValue}<span class="text-sm text-muted-foreground">/100</span></p>
-          </div>
-        </div>
+  <!-- ─── Background swap: AI on one layer ─────────────── -->
+  <section id="swap" class="relative mt-20 scroll-mt-16 border-y bg-sidebar py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class={eyebrow}>{c.swap.eyebrow}</p>
+        <h2 class={`mt-3 ${h2}`}>{c.swap.title}</h2>
+        <p class="mt-5 text-lg text-pretty text-muted-foreground">{c.swap.text}</p>
+      </div>
 
-        <!-- Style -->
-        <div class={`${chip} absolute top-10 -right-4 hidden items-center gap-2.5 sm:flex lg:-right-20 motion-safe:animate-float [animation-delay:1.5s]`}>
-          <span class="flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary"><Palette class="size-4" /></span>
-          <div class="text-left">
-            <p class="text-xs text-muted-foreground">{c.hero.chips.style}</p>
-            <p class="text-sm font-medium">{c.hero.chips.styleValue}</p>
-          </div>
-        </div>
-
-        <!-- Edit conversation -->
-        <div class={`${chip} absolute -bottom-10 -left-4 hidden w-64 space-y-2 text-left sm:block lg:-left-24 motion-safe:[animation:float_6s_ease-in-out_infinite,hero-step-2_12s_ease-in-out_infinite]`}>
-          <div class="grid justify-items-end">
-            <p class="col-start-1 row-start-1 w-fit rounded-xl rounded-br-sm bg-primary px-3 py-1.5 text-sm text-primary-foreground opacity-0 motion-safe:animate-hero-bubble-1">
-              {c.hero.chips.edits[0]}
-            </p>
-            <p class="col-start-1 row-start-1 w-fit rounded-xl rounded-br-sm bg-primary px-3 py-1.5 text-sm text-primary-foreground motion-safe:animate-hero-bubble-2">
-              {c.hero.chips.edits[1]}
-            </p>
-          </div>
-          <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span class="flex size-4 items-center justify-center rounded-full bg-success text-white"><Check class="size-3" /></span>
-            {c.hero.chips.editDone}
-          </p>
-        </div>
-
-        <!-- Variants -->
-        <div class={`${chip} absolute -right-4 -bottom-8 hidden sm:block lg:-right-16 motion-safe:animate-float [animation-delay:4.5s]`}>
-          <div class="grid grid-cols-2 gap-1.5">
+      <div class="lp-swap-track mt-14">
+      <div class="lp-swap-sticky grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-10">
+        <div class="relative order-1 lg:order-2">
+          <div aria-hidden="true" class="absolute -inset-6 rounded-[2rem] bg-primary/20 blur-3xl"></div>
+          <div class="relative overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10">
+            <Image src={scenes[0].src} alt={c.alts.swap} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1152px) 740px, (min-width: 1024px) 64vw, 100vw" class="aspect-video w-full object-cover" />
             {
-              [img('variant-b.webp'), img('variant-c.webp'), img('variant-d.webp'), img('step-1.webp')].map((src, i) => (
-                <Image src={src} alt="" width={160} class:list={['aspect-video w-20 rounded-md object-cover', i === 3 && 'ring-2 ring-primary']} />
+              scenes.slice(1).map((scene, i) => (
+                <div class="lp-scene absolute inset-0" style={`--i:${i + 1}`}>
+                  <Image
+                    src={scene.src}
+                    alt=""
+                    widths={[640, 960, 1280, 1600]}
+                    sizes="(min-width: 1152px) 740px, (min-width: 1024px) 64vw, 100vw"
+                    class="aspect-video w-full object-cover"
+                  />
+                </div>
               ))
             }
           </div>
-          <p class="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>{c.hero.chips.variants}</span><span class="font-medium text-foreground">{c.hero.chips.model}</span>
+        </div>
+
+        <div class="order-2 rounded-2xl border bg-card p-4 shadow-2xl sm:p-5 lg:order-1">
+          <p class="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <Layers class="size-3.5 text-primary" /> {c.swap.prompt}
+          </p>
+          <ol class="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-1">
+            {
+              scenes.map((scene, i) => (
+                <li class="relative rounded-xl border p-2 sm:p-2.5">
+                  <span
+                    aria-hidden="true"
+                    class:list={['lp-mark absolute -inset-px rounded-xl bg-primary/10 ring-2 ring-primary', i === 0 && 'lp-mark-first', i === scenes.length - 1 && 'lp-mark-last']}
+                    style={`--i:${i}`}
+                  />
+                  <span class="relative flex items-center gap-3">
+                    <Image src={scene.src} alt="" width={160} class="aspect-video w-16 shrink-0 rounded-md object-cover ring-1 ring-border" />
+                    <span class="min-w-0">
+                      <span class="block text-sm font-medium">{scene.label}</span>
+                      <span class="mt-0.5 hidden text-xs text-pretty text-muted-foreground sm:block">{scene.prompt}</span>
+                    </span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-4 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+            <WandSparkles class="mt-0.5 size-4 shrink-0 text-primary" />
+            {c.swap.note}
           </p>
         </div>
       </div>
-    </div>
-
-    <!-- Marquee -->
-    <div class="relative mt-24 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-      <div class="flex w-max gap-4 motion-safe:animate-marquee hover:[animation-play-state:paused]">
-        {
-          [...marquee, ...marquee].map((src, i) => (
-            <Image
-              src={src}
-              alt=""
-              widths={[320, 640]}
-              sizes="(min-width: 640px) 320px, 256px"
-              aria-hidden={i >= marquee.length ? 'true' : undefined}
-              class="aspect-video w-64 rounded-xl object-cover shadow-lg ring-1 ring-border sm:w-80"
-            />
-          ))
-        }
       </div>
     </div>
   </section>
 
-  <!-- ─── Layers (Nano Banana 3) ───────────────────────── -->
-  <section id="layers" class="relative mt-28 scroll-mt-16 border-y bg-sidebar py-28">
-    <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
-      <div class="min-w-0">
+  <!-- ─── The layer editor ──────────────────────────────── -->
+  <section id="layers" class="scroll-mt-16 py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mx-auto max-w-3xl text-center">
         <p class={eyebrow}>{c.layers.eyebrow}</p>
         <h2 class={`mt-3 ${h2}`}>{c.layers.title}</h2>
         <p class="mt-5 text-lg text-pretty text-muted-foreground">{c.layers.text}</p>
-        <ul class="mt-6 space-y-2.5">
-          {
-            c.layers.points.map((p) => (
-              <li class="flex items-start gap-2.5">
-                <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                  <Check class="size-3" />
+      </div>
+      <div class="relative mt-14">
+        <div aria-hidden="true" class="absolute inset-x-10 -bottom-10 h-40 rounded-full bg-primary/25 blur-3xl"></div>
+        <div class="lp-tilt relative overflow-hidden rounded-2xl border bg-card shadow-2xl ring-1 ring-black/5">
+          <div class="flex h-9 items-center gap-1.5 border-b bg-muted/60 px-4">
+            <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+            <span class="size-3 rounded-full bg-[#febc2e]"></span>
+            <span class="size-3 rounded-full bg-[#28c840]"></span>
+            <span class="mx-auto hidden rounded-md bg-background/70 px-16 py-0.5 text-xs text-muted-foreground sm:block">nanothumbnail.com/app</span>
+          </div>
+          <Image src={shot('layers')} alt={c.alts.layers} quality={80} widths={[640, 1024, 1099]} sizes="(min-width: 1152px) 1102px, 100vw" class="block w-full" />
+        </div>
+      </div>
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          c.layers.cards.map((card, i) => {
+            const Icon = cardIcons[card.icon as keyof typeof cardIcons];
+            return (
+              <li class="lp-rise rounded-2xl border bg-card p-5" style={`--i:${i % 4}`}>
+                <span class="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <Icon class="size-4.5" />
                 </span>
-                {p}
+                <p class="mt-4 font-medium">{card.title}</p>
+                <p class="mt-1 text-sm text-pretty text-muted-foreground">{card.text}</p>
               </li>
-            ))
-          }
-        </ul>
-        <p class="mt-6 text-sm text-pretty text-muted-foreground">{c.layers.note}</p>
-      </div>
-
-      <div class="relative min-w-0">
-        <div aria-hidden="true" class="absolute -inset-6 rounded-[2rem] bg-primary/15 blur-3xl"></div>
-        <Image
-          src={shot('layers')}
-          alt={c.alts.layers}
-          quality={70}
-          widths={[640, 1024, 1280]}
-          sizes="(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 100vw"
-          class="relative w-full rounded-xl border shadow-2xl ring-1 ring-black/10"
-        />
-      </div>
+            );
+          })
+        }
+      </ul>
+      <p class="mt-8 text-center text-sm text-pretty text-muted-foreground">{c.layers.note}</p>
     </div>
   </section>
 
   <!-- ─── Studio ───────────────────────────────────────── -->
-  <section id="features" class="scroll-mt-16 py-28">
+  <section id="features" class="scroll-mt-16 border-t bg-sidebar py-28">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mx-auto max-w-3xl text-center">
         <p class={eyebrow}>{c.studio.eyebrow}</p>
@@ -314,7 +314,7 @@ const circumference = 2 * Math.PI * 16;
       </div>
       <div class="relative mt-14">
         <div aria-hidden="true" class="absolute inset-x-10 -bottom-10 h-40 rounded-full bg-primary/25 blur-3xl"></div>
-        <div class="relative overflow-hidden rounded-2xl border bg-card shadow-2xl ring-1 ring-black/5">
+        <div class="lp-tilt relative overflow-hidden rounded-2xl border bg-card shadow-2xl ring-1 ring-black/5">
           <div class="flex h-9 items-center gap-1.5 border-b bg-muted/60 px-4">
             <span class="size-3 rounded-full bg-[#ff5f57]"></span>
             <span class="size-3 rounded-full bg-[#febc2e]"></span>
@@ -372,7 +372,7 @@ const circumference = 2 * Math.PI * 16;
       <ol class="mt-16 grid items-start gap-6 md:grid-cols-3">
         {
           c.iterate.steps.map((step, i) => (
-            <li class="relative">
+            <li class="lp-rise relative" style={`--i:${i}`}>
               <div class="overflow-hidden rounded-xl shadow-xl ring-1 ring-border">
                 <Image src={img(`step-${i + 1}.webp`)} alt={c.alts.steps[i]} widths={[400, 800]} sizes="(min-width: 768px) 368px, 100vw" class="aspect-video w-full object-cover" />
               </div>
@@ -408,7 +408,7 @@ const circumference = 2 * Math.PI * 16;
       {
         c.rows.map((row, i) => (
           <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div class:list={[i % 2 === 1 && 'lg:order-2']}>
+            <div class:list={['lp-rise', i % 2 === 1 && 'lg:order-2']}>
               <p class={eyebrow}>{row.eyebrow}</p>
               <h3 class="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{row.title}</h3>
               <p class="mt-4 text-lg text-pretty text-muted-foreground">{row.text}</p>
@@ -423,7 +423,7 @@ const circumference = 2 * Math.PI * 16;
                 ))}
               </ul>
             </div>
-            <div class="relative">
+            <div class="lp-tilt relative">
               <div aria-hidden="true" class="absolute -inset-6 rounded-[2rem] bg-primary/15 blur-3xl" />
               {row.key === 'score' ? (
                 <div class="relative flex items-center">
@@ -522,8 +522,8 @@ const circumference = 2 * Math.PI * 16;
       <h2 class={`text-center ${h2}`}>{c.bento.title}</h2>
       <div class="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2">
         {
-          c.extras.items.map((item) => (
-            <div class="flex flex-col overflow-hidden rounded-2xl border bg-card">
+          c.extras.items.map((item, i) => (
+            <div class="lp-rise flex flex-col overflow-hidden rounded-2xl border bg-card" style={`--i:${i}`}>
               <div class="relative h-80 overflow-hidden bg-canvas">
                 <Image
                   src={shot(item.key)}
@@ -709,7 +709,7 @@ const circumference = 2 * Math.PI * 16;
       <ol class="mt-14 grid gap-4 md:grid-cols-3">
         {
           c.start.steps.map((step, i) => (
-            <li class="rounded-2xl border bg-card p-6">
+            <li class="lp-rise rounded-2xl border bg-card p-6" style={`--i:${i}`}>
               <span class="tabular flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
               <p class="mt-5 font-medium">{step.title}</p>
               <p class="mt-1 text-sm text-pretty text-muted-foreground">{step.text}</p>
@@ -861,3 +861,113 @@ const circumference = 2 * Math.PI * 16;
     </nav>
   </div>
 </footer>
+
+<style is:global>
+  /*
+   * Landing motion, no JS. Default: the layer stack is shown pulled apart and the first scene is shown.
+   * With motion allowed: time-based loops, replaced by scroll-driven animations where
+   * `animation-timeline` is supported, so scrolling is what pulls the layers apart and swaps the scenes.
+   */
+  .lp-stack { transform: translateX(6%) rotateX(24deg) rotateY(-32deg) rotateZ(3deg) scale(0.78); }
+  .lp-plane { transform: translateZ(calc(var(--z) * var(--gap))); }
+  .lp-scene { opacity: 0; }
+  .lp-mark { opacity: 0; }
+  .lp-mark-first { opacity: 1; }
+  .lp-rise { --i: 0; }
+
+  @keyframes lp-explode-loop {
+    0%, 12% { transform: translateX(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+    30%, 70% { transform: translateX(6%) rotateX(24deg) rotateY(-32deg) rotateZ(3deg) scale(0.78); }
+    88%, 100% { transform: translateX(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  }
+  @keyframes lp-plane-loop {
+    0%, 12% { transform: translateZ(0); }
+    30%, 70% { transform: translateZ(calc(var(--z) * var(--gap))); }
+    88%, 100% { transform: translateZ(0); }
+  }
+  @keyframes lp-ui-loop {
+    0%, 24% { opacity: 0; }
+    34%, 64% { opacity: 1; }
+    74%, 100% { opacity: 0; }
+  }
+  @keyframes lp-swap-loop {
+    0% { opacity: 0; }
+    4%, 25% { opacity: 1; }
+    29%, 100% { opacity: 0; }
+  }
+  @keyframes lp-explode {
+    from { transform: translateX(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+    to { transform: translateX(6%) rotateX(24deg) rotateY(-32deg) rotateZ(3deg) scale(0.78); }
+  }
+  @keyframes lp-plane-out {
+    from { transform: translateZ(0); }
+    to { transform: translateZ(calc(var(--z) * var(--gap))); }
+  }
+  @keyframes lp-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes lp-step {
+    0% { opacity: 0; }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes lp-step-first {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes lp-step-last {
+    0% { opacity: 0; }
+    30%, 100% { opacity: 1; }
+  }
+  @keyframes lp-tilt {
+    from { opacity: 0.5; transform: perspective(1800px) rotateX(16deg) scale(0.92); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lp-rise {
+    from { opacity: 0; transform: translateY(48px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-stack { animation: lp-explode-loop 12s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    .lp-plane { animation: lp-plane-loop 12s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    .lp-plane-ui { animation: lp-ui-loop 12s ease-in-out infinite; }
+    .lp-scene, .lp-mark { animation: lp-swap-loop 16s ease-in-out infinite; animation-delay: calc(var(--i) * 4s); }
+
+    @supports (animation-timeline: view()) {
+      /* Hero: the further you scroll, the further apart the layers. */
+      .lp-stack { animation: lp-explode linear both; animation-timeline: scroll(root); animation-range: 0 55vh; }
+      .lp-plane { animation: lp-plane-out linear both; animation-timeline: scroll(root); animation-range: 0 55vh; }
+      .lp-plane-ui { animation: lp-fade-in linear both; animation-timeline: scroll(root); animation-range: 25vh 55vh; }
+
+      /* Editor: the screenshot straightens up, the cards rise in a stagger. */
+      .lp-tilt { animation: lp-tilt linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+      .lp-rise {
+        animation: lp-rise linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 12%) cover calc(25% + var(--i) * 6%);
+      }
+    }
+  }
+
+  /* Background swap, desktop: the section stays pinned while scrolling walks through the four scenes. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports (animation-timeline: view()) {
+      .lp-swap-track { height: 240vh; view-timeline-name: --lp-swap; }
+      .lp-swap-sticky { position: sticky; top: calc(50vh - 15rem); }
+      .lp-scene {
+        animation: lp-fade-in linear both;
+        animation-timeline: --lp-swap;
+        animation-range: contain calc(var(--i) * 25% - 4%) contain calc(var(--i) * 25% + 4%);
+      }
+      .lp-mark {
+        animation: lp-step linear both;
+        animation-timeline: --lp-swap;
+        animation-range: contain calc(var(--i) * 25% - 4%) contain calc(var(--i) * 25% + 29%);
+      }
+      .lp-mark-first { animation-name: lp-step-first; animation-range: contain 0% contain 29%; }
+      .lp-mark-last { animation-name: lp-step-last; animation-range: contain 71% contain 100%; }
+    }
+  }
+</style>
