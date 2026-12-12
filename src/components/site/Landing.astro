@@ -168,9 +168,9 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
       </ul>
     </div>
 
-    <!-- Layer stack: assembled → pulled apart in 3D → assembled (static and pulled apart without motion) -->
+    <!-- Layer stack: the thumbnail tips over into an isometric view and its layers lift apart as you scroll -->
     <div class="lp-hero-track" data-scrub="hero">
-    <figure class="lp-hero-sticky relative mx-auto mt-16 mb-16 max-w-5xl px-6 md:mb-24 lg:mb-32 [--gap:64px] [perspective:2400px] sm:mt-24 md:[--gap:130px] lg:[--gap:190px]">
+    <figure class="lp-hero-sticky relative mx-auto mt-16 mb-16 max-w-5xl px-6 md:mb-24 lg:mb-32 [--gap:52px] [--shift:-9%] [perspective:2400px] sm:[--shift:0%] sm:mt-24 md:[--gap:96px] lg:[--gap:132px]">
       <div aria-hidden="true" class="absolute inset-x-16 top-1/4 bottom-[10%] rounded-[3rem] bg-primary/30 blur-[100px]"></div>
       <div class="lp-stack relative aspect-video [transform-style:preserve-3d]">
         {
@@ -188,8 +188,10 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
                 fetchpriority={plane.z === 0 ? 'high' : undefined}
                 class:list={['absolute inset-0 size-full rounded-xl object-cover', plane.z === 0 && 'shadow-2xl']}
               />
-              <span class="lp-plane-ui absolute -bottom-3 left-4 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-white shadow-lg backdrop-blur sm:text-sm">
-                {plane.label}
+              <span class:list={['lp-plane-ui pointer-events-none absolute inset-0 rounded-xl ring-1 ring-white/40', plane.z > 0 && 'bg-white/[0.05]']} />
+              <span class="lp-label absolute top-1/2 left-full ml-4 flex items-center gap-2 text-xs font-medium whitespace-nowrap text-white sm:ml-6 sm:text-sm">
+                <span class="h-px w-6 bg-white/40 sm:w-10"></span>
+                <span class="rounded-full bg-primary px-2.5 py-1 text-primary-foreground shadow-lg">{plane.label}</span>
               </span>
             </div>
           ))
@@ -909,14 +911,17 @@ const h2 = 'text-4xl font-bold tracking-tighter text-balance sm:text-6xl';
    *   --e  hero: 0 = assembled → 1 = pulled apart        --u  hero: labels/frames opacity
    *   --w  scene i: 0 → 1 wipe from the left             --k / --kx --ky  index of the highlighted scene
    */
+  /* Isometric view: the thumbnail tips back (rotateX) and turns (rotateZ), then each layer lifts along its
+     normal. Layers are centred on the middle of the stack (z − 1.5) so it grows both ways and stays framed. */
   .lp-stack {
-    transform: translateX(calc(5% * var(--e, 0))) rotateX(calc(10deg * var(--e, 0))) rotateY(calc(-26deg * var(--e, 0)))
-      scale(calc(1 - 0.2 * var(--e, 0)));
+    transform: translateX(calc(var(--shift, 0%) * var(--e, 0))) rotateX(calc(56deg * var(--e, 0))) rotateZ(calc(-30deg * var(--e, 0))) scale(calc(1 - 0.34 * var(--e, 0)));
   }
-  /* Pulled apart along Z under a gentle camera angle. translateY cancels the rise rotateX gives +Z (so the
-     layers never climb over the hero text) and translateX tempers the drift rotateY gives it (so they stay framed). */
-  .lp-plane {
-    transform: translateX(calc(var(--z) * var(--gap) * 0.2 * var(--e, 0))) translateY(calc(var(--z) * var(--gap) * 0.25 * var(--e, 0))) translateZ(calc(var(--z) * var(--gap) * var(--e, 0)));
+  .lp-plane { transform: translateZ(calc((var(--z) - 1.5) * var(--gap) * var(--e, 0))); }
+  /* Labels face the camera: the inverse of the stack's rotation, applied inside the plane. */
+  .lp-label {
+    opacity: var(--u, 0);
+    transform: translateY(-50%) rotateZ(calc(30deg * var(--e, 0))) rotateX(calc(-56deg * var(--e, 0)));
+    transform-origin: left center;
   }
   .lp-plane-ui { opacity: var(--u, 0); }
   .lp-scene { clip-path: inset(0 calc((1 - var(--w, 0)) * 100%) 0 0); }
