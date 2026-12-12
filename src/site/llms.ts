@@ -54,9 +54,6 @@ function section(lang: SiteLang): string {
   lines.push(`### ${c.swap.eyebrow}: ${c.swap.title}`, '', c.swap.text, '', c.swap.note, '');
   lines.push(`### ${c.layers.eyebrow}: ${c.layers.title}`, '', c.layers.text, '', ...c.layers.points.map((p) => `- ${p}`), '', c.layers.note, '');
   lines.push(`### ${c.studio.title}`, '', c.studio.subtitle, '');
-  lines.push(`### ${c.iterate.title}`, '', c.iterate.subtitle, '');
-  c.iterate.steps.forEach((s, i) => lines.push(`${i + 1}. **${s.label}** — ${s.text}`));
-  lines.push('');
   for (const row of c.rows) {
     lines.push(`### ${row.eyebrow}: ${row.title}`, '', row.text, '', ...row.points.map((p) => `- ${p}`), '');
   }
