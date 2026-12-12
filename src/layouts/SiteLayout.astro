@@ -67,6 +67,7 @@ const jsonLd = home && {
       author: { '@id': `${SITE}/#author` },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       featureList: [
+        c.layers.name,
         c.iterate.eyebrow,
         ...c.rows.map((r) => r.eyebrow),
         c.feed.eyebrow,

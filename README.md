@@ -1,6 +1,6 @@
 # NanoThumbnail
 
-NanoThumbnail is a free, open-source studio to **generate, edit and test YouTube thumbnails** with Google's Nano Banana models (Nano Banana Pro and Nano Banana 2). It runs entirely in your browser: bring your own **Replicate**, **Google Gemini** or **OpenRouter** key, your images stay on your device.
+NanoThumbnail is a free, open-source studio to **generate, edit and test YouTube thumbnails** with Google's Nano Banana models (Nano Banana Pro, Nano Banana 2 and Nano Banana 3). It runs entirely in your browser: bring your own **Replicate**, **Google Gemini** or **OpenRouter** key, your images stay on your device.
 
 ![NanoThumbnail Studio](src/assets/landing/en-studio.webp)
 
@@ -20,6 +20,13 @@ NanoThumbnail is a free, open-source studio to **generate, edit and test YouTube
 - **People**: save up to 5 people (front/profile photos plus expressions); their identity is preserved.
 - **Brand kit**: colours, typography, logo, and a style profile distilled from your own best thumbnails.
 - **References & YouTube remix**: up to 14 reference images, or paste a YouTube URL to pull its thumbnail and title.
+
+**Layers (Nano Banana 3)**
+- **Layered thumbnails**: with Nano Banana 3 (Gemini key), a generated thumbnail arrives already split into editable layers: background, cut-out subjects, and the title as real editable text.
+- **Layer editor**: select a layer and change only it; move, scale and rotate with snapping guides; text content, 10 bundled thumbnail fonts (Montserrat, Anton, Bebas Neue, Archivo Black, Oswald, Poppins, Bangers, Luckiest Guy, Inter, Permanent Marker), weight, colour or gradient, letter spacing; drop shadow, outline (including a “sticker” outline around cut-out subjects), glow; blend modes; undo/redo. No AI call, instant.
+- **AI on one layer**: regenerate only the background, change only a subject (expression, outfit… persona faces kept), add a generated cut-out element (arrow, 3D emoji…) as a new layer, paint a zone inside a layer, upscale a layer to 4K, get title alternatives or translate the title FR↔EN without regenerating the image. Every other layer stays pixel-identical; each AI edit is a new version.
+- **Make editable**: split any older flat thumbnail, or an imported one, into layers.
+- **Variant**: fork a layered design for A/B tests; YouTube export unchanged (1280×720, under 2 MB).
 
 **Iterate**
 - **Conversational edits**: “make the face more surprised” changes only that. Every version is kept, with its lineage.
@@ -49,6 +56,7 @@ NanoThumbnail is a free, open-source studio to **generate, edit and test YouTube
 ## How it works
 
 - **Gemini** is called directly from the browser (Google's API supports CORS). The key is sent in the `x-goog-api-key` header.
+- **Models**: Nano Banana Pro and Nano Banana 2 on every provider (Replicate `google/nano-banana-pro` / `google/nano-banana-2`, Gemini `gemini-3-pro-image` / `gemini-3.1-flash-image`); Nano Banana 3 (`gemini-nano-banana-3`, layered output) on the Gemini API only for now.
 - **OpenRouter** is called directly from the browser too (`google/gemini-3-pro-image`, `google/gemini-3.1-flash-image`), with the key in the `Authorization` header.
 - **Replicate** has no browser CORS support, so calls go through a small Netlify function (`netlify/functions/replicate-proxy.ts`). It only accepts requests from the site's own origin, only relays the three Replicate routes the app needs (create, poll, cancel), and never stores or logs anything.
 - Reference images are downscaled client-side before upload, so requests stay small.

@@ -6,11 +6,11 @@ const fr = {
   meta: {
     title: 'NanoThumbnail — Studio IA open source pour miniatures YouTube',
     description:
-      'Générez, retouchez et testez vos miniatures YouTube avec Nano Banana. Gratuit, open source, local-first : votre clé, vos images, votre navigateur.',
+      'Générez, retouchez calque par calque et testez vos miniatures YouTube avec Nano Banana. Gratuit, open source, local-first : votre clé, vos images, votre navigateur.',
   },
-  nav: { features: 'Fonctionnalités', gallery: 'Galerie', pricing: 'Prix', faq: 'FAQ', agents: 'Agents IA', open: 'Ouvrir le studio', github: 'GitHub', switchLang: 'English' },
+  nav: { layers: 'Calques', features: 'Fonctionnalités', gallery: 'Galerie', pricing: 'Prix', faq: 'FAQ', agents: 'Agents IA', open: 'Ouvrir le studio', github: 'GitHub', switchLang: 'English' },
   hero: {
-    badge: 'Propulsé par Nano Banana Pro et Nano Banana 2',
+    badge: 'Nouveau : Nano Banana 3 et miniatures en calques',
     title: 'La miniature parfaite,',
     titleAccent: 'retouche après retouche.',
     subtitle:
@@ -28,6 +28,21 @@ const fr = {
       variants: '4 variantes',
       model: 'Nano Banana 2',
     },
+  },
+  layers: {
+    eyebrow: 'Nouveau · Nano Banana 3',
+    name: 'Miniatures en calques éditables',
+    title: 'Le fond, le sujet, le titre : chacun sur son calque.',
+    text: 'Avec Nano Banana 3, la miniature arrive déjà découpée : un fond, des sujets détourés et un titre en vrai texte modifiable. Corrigez une faute, changez de police ou remplacez le décor sans relancer toute l’image.',
+    points: [
+      'Calques dès la génération : fond, sujets détourés, titre en texte',
+      'L’IA sur un seul calque : nouveau fond, autre expression, élément ajouté, upscale 4K. Le reste ne bouge pas d’un pixel',
+      'Texte et effets sans IA : 10 polices de miniature, dégradé, contour, ombre, lueur',
+      'Titre réécrit ou traduit en anglais en un clic, sans régénérer l’image',
+      '« Rendre éditable » : vos anciennes miniatures, ou une image importée, passent en calques',
+      'Vos agents IA (MCP) travaillent aussi calque par calque',
+    ],
+    note: 'Nano Banana 3 est disponible avec une clé Gemini. Nano Banana Pro et Nano Banana 2 restent proposés sur Replicate, Gemini et OpenRouter.',
   },
   studio: {
     eyebrow: 'Le studio',
@@ -206,6 +221,10 @@ const fr = {
         a: 'Oui. Ajoutez le serveur MCP à votre agent (claude mcp add nanothumbnail -- npx -y nanothumbnail-mcp) : il pilote le studio ouvert dans votre navigateur — brief, génération, retouches, score, export — via une connexion locale. Vos clés et vos images ne quittent pas le navigateur, et chaque action s’affiche en direct.',
       },
       {
+        q: 'Puis-je modifier le texte après la génération ?',
+        a: 'Oui. Avec Nano Banana 3 (clé Gemini), la miniature est générée en calques : le titre est un vrai texte que vous modifiez librement — contenu, police, couleur ou dégradé, contour, ombre — sans régénérer l’image. Le fond et les sujets sont sur leurs propres calques, retouchables un par un. Une miniature plus ancienne ou importée peut être découpée en calques avec «\u00a0Rendre éditable\u00a0».',
+      },
+      {
         q: 'Ma clé API est-elle en sécurité ?',
         a: 'Elle est stockée uniquement dans votre navigateur (ou seulement pour la session). Gemini et OpenRouter sont appelés directement depuis votre navigateur. Replicate n’autorise pas ces appels : les requêtes transitent par une petite fonction Netlify qui les relaie sans rien stocker ni journaliser — le code est public.',
       },
@@ -226,8 +245,8 @@ const fr = {
         a: 'Oui : le studio fonctionne sur téléphone et s’installe comme une app. Pour peindre une zone ou comparer des variantes, un écran plus grand reste plus confortable.',
       },
       {
-        q: 'Nano Banana Pro ou Nano Banana 2 ?',
-        a: 'Pro pour la qualité maximale et le rendu de texte. Nano Banana 2 pour itérer vite et moins cher. Vous pouvez changer à tout moment, même en cours de retouche.',
+        q: 'Quels modèles sont pris en charge ?',
+        a: 'Les modèles Nano Banana de Google. Nano Banana Pro pour la qualité maximale et le rendu de texte, Nano Banana 2 pour itérer vite et moins cher : tous deux via Replicate, Gemini ou OpenRouter. Nano Banana 3 génère des miniatures en calques éditables ; il n’est disponible pour l’instant qu’avec une clé Gemini. Vous pouvez changer de modèle à tout moment, même en cours de retouche.',
       },
       {
         q: 'Le score prédit-il mon CTR ?',
@@ -241,6 +260,7 @@ const fr = {
   },
   cta: { title: 'Votre prochaine miniature commence ici.', subtitle: 'Collez votre clé, écrivez un brief, générez. C’est tout.', button: 'Ouvrir le studio' },
   alts: {
+    layers: 'Éditeur de calques du studio : la miniature au centre, la liste des calques (fond, sujet détouré, titre) et les réglages du texte sélectionné',
     agents: 'Miniature « Rust en 10 min » générée dans NanoThumbnail',
     hero: 'Miniature YouTube générée avec NanoThumbnail : une créatrice stupéfaite montre un smartphone minuscule, une grosse flèche rouge pointe vers lui, texte jaune « MINI ?! »',
     studio: 'Capture du studio NanoThumbnail : brief à gauche, miniature au centre, historique des versions et retouches rapides à droite',
@@ -262,11 +282,11 @@ const en: Dict = {
   meta: {
     title: 'NanoThumbnail — Open-source AI studio for YouTube thumbnails',
     description:
-      'Generate, edit and test YouTube thumbnails with Nano Banana. Free, open source, local-first: your key, your images, your browser.',
+      'Generate, edit layer by layer and test YouTube thumbnails with Nano Banana. Free, open source, local-first: your key, your images, your browser.',
   },
-  nav: { features: 'Features', gallery: 'Gallery', pricing: 'Pricing', faq: 'FAQ', agents: 'AI agents', open: 'Open the studio', github: 'GitHub', switchLang: 'Français' },
+  nav: { layers: 'Layers', features: 'Features', gallery: 'Gallery', pricing: 'Pricing', faq: 'FAQ', agents: 'AI agents', open: 'Open the studio', github: 'GitHub', switchLang: 'Français' },
   hero: {
-    badge: 'Powered by Nano Banana Pro and Nano Banana 2',
+    badge: 'New: Nano Banana 3 and layered thumbnails',
     title: 'The perfect thumbnail,',
     titleAccent: 'one edit at a time.',
     subtitle:
@@ -284,6 +304,21 @@ const en: Dict = {
       variants: '4 variants',
       model: 'Nano Banana 2',
     },
+  },
+  layers: {
+    eyebrow: 'New · Nano Banana 3',
+    name: 'Editable layered thumbnails',
+    title: 'Background, subject, title: each on its own layer.',
+    text: 'With Nano Banana 3, your thumbnail arrives already split: a background, cut-out subjects and a title as real, editable text. Fix a typo, switch fonts or swap the whole scene without re-rolling the image.',
+    points: [
+      'Layers from the first generation: background, cut-out subjects, title as text',
+      'AI on one layer only: new background, different expression, added element, 4K upscale. Everything else stays pixel-identical',
+      'Text and effects without AI: 10 thumbnail fonts, gradients, outline, shadow, glow',
+      'Rewrite the title or translate it to French in one click, without regenerating the image',
+      '“Make editable”: older thumbnails, or an imported image, split into layers',
+      'Your AI agents (MCP) work layer by layer too',
+    ],
+    note: 'Nano Banana 3 is available with a Gemini key. Nano Banana Pro and Nano Banana 2 are still offered on Replicate, Gemini and OpenRouter.',
   },
   studio: {
     eyebrow: 'The studio',
@@ -461,6 +496,10 @@ const en: Dict = {
         a: 'Yes. Add the MCP server to your agent (claude mcp add nanothumbnail -- npx -y nanothumbnail-mcp): it drives the studio open in your browser — brief, generation, edits, scoring, export — over a local connection. Your keys and images never leave the browser, and every action shows up live.',
       },
       {
+        q: 'Can I edit the text after generation?',
+        a: 'Yes. With Nano Banana 3 (Gemini key), thumbnails are generated as layers: the title is real text you can freely change — wording, font, colour or gradient, outline, shadow — without regenerating the image. The background and subjects sit on their own layers, editable one at a time. An older or imported thumbnail can be split into layers with “Make editable”.',
+      },
+      {
         q: 'Is my API key safe?',
         a: 'It’s stored only in your browser (or only for the session). Gemini and OpenRouter are called directly from your browser. Replicate doesn’t allow browser calls, so requests go through a tiny Netlify function that relays them without storing or logging anything — the code is public.',
       },
@@ -481,8 +520,8 @@ const en: Dict = {
         a: 'Yes: the studio works on phones and installs like an app. For painting an area or comparing variants, a bigger screen is still more comfortable.',
       },
       {
-        q: 'Nano Banana Pro or Nano Banana 2?',
-        a: 'Pro for maximum quality and text rendering. Nano Banana 2 to iterate fast and cheaper. Switch anytime, even mid-edit.',
+        q: 'Which models are supported?',
+        a: 'Google’s Nano Banana models. Nano Banana Pro for maximum quality and text rendering, Nano Banana 2 to iterate fast and cheaper: both via Replicate, Gemini or OpenRouter. Nano Banana 3 generates thumbnails as editable layers; for now it’s only available with a Gemini key. Switch models anytime, even mid-edit.',
       },
       {
         q: 'Does the score predict my CTR?',
@@ -496,6 +535,7 @@ const en: Dict = {
   },
   cta: { title: 'Your next thumbnail starts here.', subtitle: 'Paste your key, write a brief, generate. That’s it.', button: 'Open the studio' },
   alts: {
+    layers: 'Studio layer editor: the thumbnail in the middle, the layer list (background, cut-out subject, title) and the selected text’s settings',
     agents: '“Rust in 10 min” thumbnail generated in NanoThumbnail',
     hero: 'YouTube thumbnail made with NanoThumbnail: an amazed creator shows a tiny smartphone, a big red arrow points at it, yellow text “MINI ?!”',
     studio: 'NanoThumbnail studio screenshot: brief on the left, thumbnail in the middle, version history and quick edits on the right',
