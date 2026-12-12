@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { ImagePlus, Languages, Layers, Loader2, Maximize2, Plus, Sparkles, Type, X } from 'lucide-react';
+import { ArrowUp, ImagePlus, Languages, Layers, Loader2, Maximize2, Plus, Sparkles, Type, Wand2, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
 import { Section } from '../Section';
 import { useEditor, useSelectedLayer } from '../../stores/editor';
 import { useWorkspace } from '../../stores/workspace';
 import { useSettings } from '../../stores/settings';
 import type { Generation } from '../../lib/types';
-import type { Layer, TextLayer } from '../../lib/layers/types';
+import type { ImageLayer, Layer, TextLayer } from '../../lib/layers/types';
 import { useT, type TKey } from '../../i18n';
 
 /**
@@ -48,7 +49,7 @@ export function LayerTargetBadge({ layer }: { layer: Layer }) {
   );
 }
 
-function TitleTools({ layer, busy }: { layer: TextLayer; busy: boolean }) {
+function TitleTools({ layer, busy, hint = true }: { layer: TextLayer; busy: boolean; hint?: boolean }) {
   const t = useT();
   const suggestTitles = useWorkspace((s) => s.suggestTitles);
   const updateLayer = useEditor((s) => s.updateLayer);
@@ -92,7 +93,7 @@ function TitleTools({ layer, busy }: { layer: TextLayer; busy: boolean }) {
           <p className="text-[11px] text-muted-foreground">{t('layers.ai.applyHint')}</p>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">{t('layers.ai.textHint')}</p>
+      {hint && <p className="text-xs text-muted-foreground">{t('layers.ai.textHint')}</p>}
     </Section>
   );
 }
@@ -173,4 +174,75 @@ export function LayerAiPanel({ gen, onEdit }: { gen: Generation; onEdit: (instru
       <AddElement busy={busy} />
     </div>
   );
+}
+
+/**
+ * Inline AI prompt for the selected layer, in the Layers tab: same routing as
+ * the Edit tab (background → regenerate it, other image layer → edit only it),
+ * so the layer can be changed without leaving the inspector.
+ */
+function ImageLayerPrompt({ layer, busy }: { layer: ImageLayer; busy: boolean }) {
+  const t = useT();
+  const { editLayer, regenerateBackground, upscaleLayer, maskMode, hasMask } = useWorkspace();
+  const [instruction, setInstruction] = useState('');
+  const isBackground = layer.role === 'background';
+  const region = maskMode && hasMask;
+
+  const submit = (text = instruction) => {
+    if (!text.trim() || busy) return;
+    if (isBackground && !region) regenerateBackground(text);
+    else editLayer(layer.id, text);
+    setInstruction('');
+  };
+
+  return (
+    <Section title={<span className="flex items-center gap-1.5"><Wand2 className="size-3.5" /> {t('layers.ai.inlineTitle')}</span>}>
+      <div className="relative">
+        <Textarea
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value)}
+          onKeyDown={(e) => {
+            // Keep Delete/arrows/⌘Z for the text field, not the stage shortcuts.
+            e.stopPropagation();
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          placeholder={
+            region
+              ? t('iterate.regionPlaceholder')
+              : t(isBackground ? 'layers.ai.backgroundPlaceholder' : 'layers.ai.layerPlaceholder', { name: layer.name })
+          }
+          className="min-h-20 resize-none pr-11 text-sm"
+          aria-label={t('layers.ai.inlineTitle')}
+        />
+        <Button
+          size="icon-sm"
+          className="absolute right-2 bottom-2 rounded-full"
+          onClick={() => submit()}
+          disabled={busy || !instruction.trim()}
+          aria-label={t('iterate.send')}
+        >
+          {busy ? <Loader2 className="animate-spin" /> : <ArrowUp />}
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {isBackground && <Chip label={t('layers.ai.newBackground')} disabled={busy} onClick={() => regenerateBackground('')} />}
+        {(isBackground ? BACKGROUND_EDITS : SUBJECT_EDITS).slice(0, 3).map((key) => {
+          const label = t(`layers.ai.${isBackground ? 'background' : 'subject'}.${key}` as TKey);
+          return <Chip key={key} label={label} disabled={busy} onClick={() => submit(label)} />;
+        })}
+        <Chip label={t('layers.ai.upscale')} disabled={busy} onClick={() => upscaleLayer(layer.id)} />
+      </div>
+      <p className="text-[11px] text-muted-foreground">{t('layers.ai.inlineHint')}</p>
+    </Section>
+  );
+}
+
+/** AI section of the layer inspector: a prompt for image layers, title tools for text. */
+export function LayerAiInline({ layer, gen }: { layer: Layer; gen: Generation }) {
+  const busy = useWorkspace((s) => s.jobs.some((j) => j.status === 'running' && j.parentId === gen.id));
+  if (layer.kind === 'text') return <TitleTools layer={layer} busy={busy} hint={false} />;
+  return <ImageLayerPrompt layer={layer} busy={busy} />;
 }

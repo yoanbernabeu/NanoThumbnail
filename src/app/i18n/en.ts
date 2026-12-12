@@ -363,6 +363,8 @@ export const en = {
       translate_en: 'Translate to English',
       translate_fr: 'Translate to French',
       applyHint: 'Click a proposal to apply it. Sizes and style are kept.',
+      inlineTitle: 'Edit this layer with AI',
+      inlineHint: 'Creates a new version: every other layer stays pixel-identical.',
       textHint: 'Text is a real layer: change it, its font and effects in the Layers tab, no AI needed.',
     },
     tab: 'Layers',

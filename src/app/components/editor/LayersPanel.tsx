@@ -25,7 +25,9 @@ import { Toggle } from '../ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { Section } from '../Section';
 import { ColorInput, EffectBlock, NumberInput, PropRow, SliderInput } from './controls';
+import { LayerAiInline } from './LayerAiPanel';
 import { useBlobUrl } from '../../hooks/use-blob-url';
+import type { Generation } from '../../lib/types';
 import { useEditor, useSelectedLayer } from '../../stores/editor';
 import { selectedGeneration, useWorkspace } from '../../stores/workspace';
 import { FONT_CATALOG, findFont } from '../../lib/layers/fonts';
@@ -421,7 +423,7 @@ function LayoutSection({ layer }: { layer: Layer }) {
   );
 }
 
-function Inspector({ layer, doc }: { layer: Layer; doc: LayerDoc }) {
+function Inspector({ layer, doc, gen }: { layer: Layer; doc: LayerDoc; gen: Generation }) {
   const t = useT();
   const { removeLayer, duplicateLayer, moveLayer } = useEditor();
   const index = doc.layers.findIndex((l) => l.id === layer.id);
@@ -450,7 +452,9 @@ function Inspector({ layer, doc }: { layer: Layer; doc: LayerDoc }) {
           </Button>
         </IconTip>
       </div>
+      {layer.kind === 'image' && <LayerAiInline layer={layer} gen={gen} />}
       {layer.kind === 'text' && <TextSection layer={layer} />}
+      {layer.kind === 'text' && <LayerAiInline layer={layer} gen={gen} />}
       <EffectsSection layer={layer} />
       <LayoutSection layer={layer} />
       {layer.kind === 'image' && <ImageInfo layer={layer} />}
@@ -509,7 +513,7 @@ export function LayersPanel() {
               ))}
             </div>
           </Section>
-          {layer ? <Inspector layer={layer} doc={doc} /> : <p className="text-xs text-muted-foreground">{t('layers.pickHint')}</p>}
+          {layer ? <Inspector layer={layer} doc={doc} gen={gen!} /> : <p className="text-xs text-muted-foreground">{t('layers.pickHint')}</p>}
         </div>
       </ScrollArea>
     </div>

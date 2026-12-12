@@ -365,6 +365,8 @@ export const fr: Dict = {
       translate_en: 'Traduire en anglais',
       translate_fr: 'Traduire en français',
       applyHint: 'Cliquez sur une proposition pour l’appliquer. Tailles et style sont conservés.',
+      inlineTitle: 'Modifier ce calque avec l’IA',
+      inlineHint: 'Crée une nouvelle version : les autres calques restent identiques au pixel près.',
       textHint: 'Le texte est un vrai calque : modifiez-le, sa police et ses effets dans l’onglet Calques, sans IA.',
     },
     tab: 'Calques',
