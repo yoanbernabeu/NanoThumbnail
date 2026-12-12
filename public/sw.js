@@ -6,7 +6,7 @@
  * - /assets/* (content-hashed): cache first.
  * - Everything else (APIs, functions, cross-origin): untouched.
  */
-const VERSION = 'v2-1';
+const VERSION = 'v3-0';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL = ['./app/', './manifest.webmanifest', './favicon.svg'];

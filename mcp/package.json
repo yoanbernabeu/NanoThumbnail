@@ -1,6 +1,6 @@
 {
   "name": "nanothumbnail-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server that lets an AI agent (Claude, Cursor…) drive the NanoThumbnail studio open in your browser.",
   "license": "MIT",
   "type": "module",
