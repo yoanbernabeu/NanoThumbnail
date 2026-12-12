@@ -15,6 +15,7 @@ import { MOD } from '../TopBar';
 import { useBlobUrl } from '../../hooks/use-blob-url';
 import { MAX_PERSONAS, useWorkspace } from '../../stores/workspace';
 import { useUI } from '../../stores/ui';
+import { useSettings } from '../../stores/settings';
 import { useT } from '../../i18n';
 import type { Persona } from '../../lib/types';
 import type { TextMode } from '../../lib/prompt';
@@ -111,6 +112,7 @@ export function BriefPanel({ onGenerated }: { onGenerated?: () => void }) {
   const t = useT();
   const { brief, setBrief, generate, jobs, cancelAll } = useWorkspace();
   const open = useUI((s) => s.open);
+  const layered = useSettings((s) => s.layeredActive());
   const running = jobs.filter((j) => j.status === 'running' && j.kind === 'generate').length;
 
   return (
@@ -150,7 +152,13 @@ export function BriefPanel({ onGenerated }: { onGenerated?: () => void }) {
             <Field
               label={t('brief.overlayText')}
               htmlFor="overlayText"
-              hint={brief.overlayText.trim() ? (brief.textMode === 'space' ? t('brief.textSpaceHint') : undefined) : t('brief.overlayHint')}
+              hint={
+                brief.overlayText.trim()
+                  ? brief.textMode === 'space' && !layered
+                    ? t('brief.textSpaceHint')
+                    : undefined
+                  : t('brief.overlayHint')
+              }
             >
               <Input
                 id="overlayText"
@@ -158,7 +166,8 @@ export function BriefPanel({ onGenerated }: { onGenerated?: () => void }) {
                 onChange={(e) => setBrief({ overlayText: e.target.value })}
                 placeholder={t('brief.overlayTextPlaceholder')}
               />
-              {brief.overlayText.trim() && (
+              {/* With editable layers the text is always a real, editable layer. */}
+              {brief.overlayText.trim() && !layered && (
                 <ToggleGroup
                   type="single"
                   variant="outline"

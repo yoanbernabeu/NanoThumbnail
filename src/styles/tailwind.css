@@ -4,3 +4,10 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './tokens.css';
+
+/* Transparency backdrop for layer thumbnails. */
+@utility checkerboard {
+  background-color: var(--muted);
+  background-image: conic-gradient(rgb(128 128 128 / 0.18) 25%, transparent 0 50%, rgb(128 128 128 / 0.18) 0 75%, transparent 0);
+  background-size: 10px 10px;
+}

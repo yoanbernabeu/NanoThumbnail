@@ -143,9 +143,15 @@ export const STUDIO_TOOLS: ToolDef[] = [
     name: 'set_output',
     description: 'Output settings for the next generations.',
     inputSchema: obj({
-      model: str('"nano-banana-pro" (best quality, text) or "nano-banana-2" (faster, cheaper).', {
-        enum: ['nano-banana-pro', 'nano-banana-2'],
-      }),
+      model: str(
+        '"nano-banana-pro" (best quality, text), "nano-banana-2" (faster, cheaper) or "nano-banana-3" (editable layers and transparency; Gemini API provider only, slower: 30–90 s).',
+        { enum: ['nano-banana-pro', 'nano-banana-2', 'nano-banana-3'] },
+      ),
+      layered: {
+        type: 'boolean',
+        description:
+          'With nano-banana-3: produce editable layers (background, subjects, title as real text) instead of a flat image. Default true.',
+      },
       aspectRatio: str('16:9 for YouTube thumbnails.', { enum: ['16:9', '9:16', '4:3', '1:1', '21:9'] }),
       resolution: str('Output resolution.', { enum: ['1K', '2K', '4K'] }),
       count: { type: 'integer', enum: [1, 2, 4], description: 'Variations per generate call.' },

@@ -1,5 +1,7 @@
+import type { LayerDoc } from './layers/types';
+
 export type Provider = 'replicate' | 'gemini' | 'openrouter';
-export type ModelId = 'nano-banana-pro' | 'nano-banana-2';
+export type ModelId = 'nano-banana-pro' | 'nano-banana-2' | 'nano-banana-3';
 export type AspectRatio = '16:9' | '9:16' | '4:3' | '1:1' | '21:9';
 export type Resolution = '1K' | '2K' | '4K';
 export type OutputFormat = 'png' | 'jpg';
@@ -14,8 +16,11 @@ export interface GenerationParams {
   safety: SafetyLevel;
 }
 
-/** How an image came to exist: fresh generation, whole-image edit, masked edit, or imported. */
-export type GenerationKind = 'generate' | 'edit' | 'region' | 'import';
+/**
+ * How an image came to exist: fresh generation, whole-image edit, masked edit, imported,
+ * or `layers` (a manual or AI edit of the layer document that produced a new version).
+ */
+export type GenerationKind = 'generate' | 'edit' | 'region' | 'import' | 'layers';
 
 export interface ScoreCriterion {
   key: 'legibility' | 'contrast' | 'focal' | 'emotion' | 'curiosity' | 'mobile';
@@ -46,6 +51,8 @@ export interface Generation {
   videoTitle?: string;
   params: GenerationParams;
   blob: Blob;
+  /** Editable layers (Nano Banana 3). When present, `blob` is its flattened render. */
+  doc?: LayerDoc;
   width: number;
   height: number;
   createdAt: number;

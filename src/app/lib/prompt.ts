@@ -1,4 +1,5 @@
 import type { AspectRatio, BrandKit } from './types';
+import { FONT_CATALOG } from './layers/fonts';
 
 /**
  * Prompt construction for Nano Banana Pro / Nano Banana 2.
@@ -10,6 +11,7 @@ import type { AspectRatio, BrandKit } from './types';
  * - lock identity explicitly ("keep facial features exactly the same as…");
  * - phrase constraints positively rather than as lists of negatives;
  * - edits: "change only X, keep everything else exactly the same".
+ * Nano Banana 3 layered output (SVG) adds structure rules on top of the same brief.
  * Sources: ai.google.dev/gemini-api/docs/image-generation,
  * cloud.google.com/blog/…/ultimate-prompting-guide-for-nano-banana
  */
@@ -117,7 +119,8 @@ function textSection(overlayText: string, textMode: TextMode, aspectRatio: Aspec
   );
 }
 
-export function buildGenerationPrompt(input: BriefInput): string {
+/** The brief, section by section: shared by the flat and the layered prompts. */
+function generationSections(input: BriefInput): string[] {
   const { brief, overlayText, textMode, videoTitle, aspectRatio, style, roles, brand } = input;
   const sections: string[] = [];
 
@@ -152,7 +155,59 @@ export function buildGenerationPrompt(input: BriefInput): string {
       'faces with a clear, readable emotion, and the key subject within the central 80% of the frame.',
   );
 
+  return sections;
+}
+
+export function buildGenerationPrompt(input: BriefInput): string {
+  return generationSections(input).join('\n\n');
+}
+
+/** "Montserrat (700, 800, 900), Anton (400)…" — the only families text layers may use. */
+function fontList(): string {
+  return FONT_CATALOG.map((f) => `${f.family} (${f.weights.join(', ')})`).join(', ');
+}
+
+function layeredTextRules(): string {
+  return (
+    'Text layers: typeset every headline as real SVG <text> elements, never baked into a raster image — one <text> element per line. ' +
+    `Use only these font families, with one of the listed weights: ${fontList()}. ` +
+    'Give text solid hex fills (e.g. #FFD400). Outlines go in stroke with paint-order="stroke", drop shadows and glows in SVG filters applied to the text group.'
+  );
+}
+
+const LAYER_STRUCTURE =
+  'Layer structure: put the background on its own plate (id "layer-background") that extends cleanly behind every subject. ' +
+  'Give each subject or graphic element its own named group with a readable id, such as "layer-host", "layer-laptop" or "layer-arrow". ' +
+  'Draw drop shadows, outlines and glows on subjects as SVG filters or strokes on their group rather than painting them into the pixels, so each layer can be moved on its own.';
+
+/**
+ * Prompt for a layered (SVG) thumbnail from Nano Banana 3: the same brief as
+ * `buildGenerationPrompt`, with the text always rendered as editable `<text>`
+ * (text mode ignored) and layering rules appended.
+ */
+export function buildLayeredGenerationPrompt(input: BriefInput): string {
+  const hasText = !!input.overlayText.trim();
+  const sections = generationSections({ ...input, textMode: 'render' });
+  sections.push(LAYER_STRUCTURE);
+  sections.push(
+    hasText
+      ? `${layeredTextRules()} Keep the bottom-right corner clear, where YouTube shows the video duration.`
+      : 'Text layers: none — the layered file contains no <text> elements. Keep the bottom-right corner clear, where YouTube shows the video duration.',
+  );
   return sections.join('\n\n');
+}
+
+/** Prompt to split an existing thumbnail (image 1) into editable layers with Nano Banana 3. */
+export function buildLayeredDecomposePrompt(): string {
+  return [
+    'Convert image 1, an existing YouTube thumbnail, into a layered SVG that reproduces it exactly: same composition, framing, colours and pixel positions of every element. Do not redesign, restyle or re-crop anything.',
+    'Layer structure: reconstruct the background as its own plate (id "layer-background"), filling in naturally what was hidden behind the subjects and text. ' +
+      'Cut out each subject or graphic element into its own named group with a readable id, such as "layer-host", "layer-laptop" or "layer-arrow". ' +
+      'Turn drop shadows, outlines and glows into SVG filters or strokes on their group rather than leaving them painted into the pixels.',
+    'Text layers: recreate any lettering as real SVG <text> elements at the same position, size, angle and colour, spelled exactly as in the image including accents — one <text> element per line, never baked into a raster image. ' +
+      `Use the closest match among only these font families, with one of the listed weights: ${fontList()}. ` +
+      'Give text solid hex fills; outlines go in stroke with paint-order="stroke", shadows and glows in SVG filters. If the image has no text, add no <text> elements.',
+  ].join('\n\n');
 }
 
 export function buildEditPrompt(instruction: string, extraRoles: ImageRole[] = []): string {

@@ -184,14 +184,20 @@ export const handlers: Record<string, Handler> = {
 
   set_output: async (args) => {
     const patch = {
-      model: oneOf<ModelId>(args, 'model', ['nano-banana-pro', 'nano-banana-2']),
+      model: oneOf<ModelId>(args, 'model', ['nano-banana-pro', 'nano-banana-2', 'nano-banana-3']),
+      layered: bool(args, 'layered'),
       aspectRatio: oneOf<AspectRatio>(args, 'aspectRatio', ['16:9', '9:16', '4:3', '1:1', '21:9']),
       resolution: oneOf<Resolution>(args, 'resolution', ['1K', '2K', '4K']),
       count: oneOf(args, 'count', [1, 2, 4] as const),
     };
+    const { provider } = useSettings.getState();
+    if (patch.model === 'nano-banana-3' && provider !== 'gemini') {
+      throw new ToolError(`nano-banana-3 needs the Gemini API provider (current: ${provider}). Ask the user to switch it in Settings.`);
+    }
     useSettings.getState().set(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)));
-    const { model, aspectRatio, resolution, count } = useSettings.getState();
-    return ok({ model, aspectRatio, resolution, count });
+    const settings = useSettings.getState();
+    const { model, aspectRatio, resolution, count } = settings;
+    return ok({ model, layered: settings.layeredActive(), aspectRatio, resolution, count });
   },
 
   add_reference: async (args) => {

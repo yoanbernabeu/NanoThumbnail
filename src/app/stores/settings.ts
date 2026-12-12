@@ -11,6 +11,8 @@ interface SettingsState {
   keys: Record<Provider, string>;
   keyPersistence: KeyPersistence;
   model: ModelId;
+  /** Nano Banana 3: ask for editable layers (SVG) instead of a flat image. */
+  layered: boolean;
   aspectRatio: AspectRatio;
   resolution: Resolution;
   format: OutputFormat;
@@ -19,13 +21,20 @@ interface SettingsState {
   theme: Theme;
   lang: Lang;
 
-  set: (patch: Partial<Omit<SettingsState, 'set' | 'setKey' | 'params' | 'apiKey'>>) => void;
+  set: (patch: Partial<Omit<SettingsState, 'set' | 'setKey' | 'params' | 'apiKey' | 'layeredActive'>>) => void;
   setKey: (provider: Provider, key: string) => void;
   params: () => GenerationParams;
+  /** True when the next generation produces editable layers (Gemini + Nano Banana 3 + layers on). */
+  layeredActive: () => boolean;
   apiKey: () => string;
 }
 
 const PROVIDERS: Provider[] = ['replicate', 'gemini', 'openrouter'];
+const MODELS: ModelId[] = ['nano-banana-pro', 'nano-banana-2', 'nano-banana-3'];
+/** Models each provider serves. Nano Banana 3 is Gemini-only for now. */
+export function modelAvailable(model: ModelId, provider: Provider): boolean {
+  return model !== 'nano-banana-3' || provider === 'gemini';
+}
 const PREFS_KEY = 'nt_prefs';
 const KEY_PREFIX = 'nt_key_';
 
@@ -88,7 +97,8 @@ function load() {
     provider: (PROVIDERS.includes(prefs.provider) ? prefs.provider : 'replicate') as Provider,
     keys: Object.fromEntries(PROVIDERS.map((p) => [p, safeGet(store, KEY_PREFIX + p) ?? ''])) as Record<Provider, string>,
     keyPersistence,
-    model: (prefs.model === 'nano-banana-2' ? 'nano-banana-2' : 'nano-banana-pro') as ModelId,
+    model: (MODELS.includes(prefs.model) ? prefs.model : 'nano-banana-pro') as ModelId,
+    layered: prefs.layered !== false,
     aspectRatio: (prefs.aspectRatio ?? '16:9') as AspectRatio,
     resolution: (prefs.resolution ?? '2K') as Resolution,
     format: (prefs.format ?? 'png') as OutputFormat,
@@ -100,8 +110,12 @@ function load() {
 }
 
 function persistPrefs(s: SettingsState): void {
-  const { provider, keyPersistence, model, aspectRatio, resolution, format, safety, count, theme } = s;
-  safeSet(local, PREFS_KEY, JSON.stringify({ provider, keyPersistence, model, aspectRatio, resolution, format, safety, count, theme }));
+  const { provider, keyPersistence, model, layered, aspectRatio, resolution, format, safety, count, theme } = s;
+  safeSet(
+    local,
+    PREFS_KEY,
+    JSON.stringify({ provider, keyPersistence, model, layered, aspectRatio, resolution, format, safety, count, theme }),
+  );
   safeSet(local, 'nano_lang', s.lang);
 }
 
@@ -125,8 +139,14 @@ export const useSettings = create<SettingsState>((set, get) => ({
     persistKeys(get());
   },
   params: () => {
-    const { provider, model, aspectRatio, resolution, format, safety } = get();
+    const { provider, model: picked, aspectRatio, resolution, format, safety } = get();
+    // A model the provider doesn't serve (NB3 kept from a Gemini session) never reaches it silently.
+    const model = modelAvailable(picked, provider) ? picked : 'nano-banana-pro';
     return { provider, model, aspectRatio, resolution, format: provider === 'replicate' ? format : 'png', safety };
+  },
+  layeredActive: () => {
+    const { provider, model, layered } = get();
+    return provider === 'gemini' && model === 'nano-banana-3' && layered;
   },
   apiKey: () => get().keys[get().provider],
 }));

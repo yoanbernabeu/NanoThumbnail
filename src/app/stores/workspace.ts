@@ -1,12 +1,21 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
 import * as db from '../lib/db';
-import { generateImage, isAbort } from '../lib/providers';
-import { buildEditPrompt, buildGenerationPrompt, buildRegionEditPrompt, type ImageRole, type TextMode } from '../lib/prompt';
+import { generateImage, generateLayered, isAbort } from '../lib/providers';
+import {
+  buildEditPrompt,
+  buildGenerationPrompt,
+  buildLayeredDecomposePrompt,
+  buildLayeredGenerationPrompt,
+  buildRegionEditPrompt,
+  type ImageRole,
+  type TextMode,
+} from '../lib/prompt';
 import { dimensions, highlightRegion, mergeWithMask, normaliseUpload, prepareReference } from '../lib/images';
 import { explainError } from '../lib/errors';
 import { findStyle } from '../lib/styles';
 import { scoreThumbnail, rankThumbnails, type Ranking } from '../lib/ai';
+import { FLATTEN_RATIO, type LayerDoc } from '../lib/layers/types';
 import type { BrandKit, Generation, GenerationKind, GenerationParams, LibraryImage, Persona, Project, RefImage, RefSource, Score } from '../lib/types';
 import { useSettings } from './settings';
 import { t } from '../i18n';
@@ -90,6 +99,8 @@ interface WorkspaceState {
   generate: () => Promise<Outcome<Generation>[]>;
   /** `mask` overrides the painted mask (the agent describes regions as rectangles). */
   edit: (instruction: string, opts?: { mask?: HTMLCanvasElement }) => Promise<Outcome<Generation>[]>;
+  /** Decompose a flat image into editable layers (Nano Banana 3, Gemini key needed), as a new version. */
+  makeEditable: (id: string) => Promise<Outcome<Generation>>;
   cancelJob: (id: string) => void;
   dismissJob: (id: string) => void;
   cancelAll: () => void;
@@ -126,6 +137,9 @@ export function blobUrl(blob: Blob): string {
     urlCache.set(blob, url);
   }
   return url;
+}
+export function revokeBlobUrl(blob: Blob | undefined) {
+  revoke(blob);
 }
 function revoke(blob: Blob | undefined) {
   if (!blob) return;
@@ -229,6 +243,10 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     finalize?: (blob: Blob) => Promise<Blob>;
     /** Shared by the jobs of one batch: the first result to arrive gets shown. */
     batch: { shown: boolean };
+    /** Ask Nano Banana 3 for a layered SVG and turn it into an editable document. */
+    layered?: boolean;
+    /** Reference downscaling: decomposition needs more detail than a style reference. */
+    refMaxSide?: number;
   }): Promise<Outcome<Generation>> {
     const job: Job = {
       id: db.uid('j_'),
@@ -244,15 +262,28 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       set({ jobs: get().jobs.map((j) => (j.id === job.id ? { ...j, ...patch } : j)) });
 
     try {
-      const images = await Promise.all(opts.images.map((b) => prepareReference(b)));
-      let blob = await generateImage({
+      const images = await Promise.all(
+        opts.images.map((b) => (opts.refMaxSide ? prepareReference(b, opts.refMaxSide, 2_500_000) : prepareReference(b))),
+      );
+      const request = {
         prompt: opts.fullPrompt,
         images,
         params: opts.params,
         apiKey: opts.apiKey,
         signal: job.controller.signal,
-        onProgress: (elapsed) => patchJob({ elapsed }),
-      });
+        onProgress: (elapsed: number) => patchJob({ elapsed }),
+      };
+      let blob: Blob;
+      let doc: LayerDoc | undefined;
+      if (opts.layered) {
+        const { svg, preview } = await generateLayered(request);
+        // Lazy: the layer engine (Konva, fonts) only loads for layered work.
+        const [{ svgToDoc }, { renderDoc }] = await Promise.all([import('../lib/layers/svg-import'), import('../lib/layers/render')]);
+        doc = await svgToDoc(svg, { fallback: preview });
+        blob = (await renderDoc(doc, { pixelRatio: FLATTEN_RATIO })).blob;
+      } else {
+        blob = await generateImage(request);
+      }
       if (opts.finalize) blob = await opts.finalize(blob);
       const { width, height } = await dimensions(blob);
       const generation: Generation = {
@@ -265,6 +296,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         videoTitle: opts.videoTitle,
         params: opts.params,
         blob,
+        doc,
         width,
         height,
         createdAt: Date.now(),
@@ -426,7 +458,8 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       ];
       if (attached.length > MAX_IMAGES) return fail(t('brief.tooManyRefs'));
 
-      const fullPrompt = buildGenerationPrompt({
+      const layered = settings.layeredActive();
+      const fullPrompt = (layered ? buildLayeredGenerationPrompt : buildGenerationPrompt)({
         brief: brief.brief,
         overlayText: brief.overlayText,
         textMode: brief.textMode,
@@ -451,6 +484,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
             videoTitle: brief.videoTitle || undefined,
             apiKey,
             batch,
+            layered,
           }),
         ),
       );
@@ -509,6 +543,31 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         batch: { shown: false },
       });
       return [outcome];
+    },
+
+    makeEditable: async (id) => {
+      const source = get().generations.find((g) => g.id === id);
+      if (!source) return { error: t('agent.unknownImage', { id }) };
+      const settings = useSettings.getState();
+      const apiKey = settings.keys.gemini;
+      if (!apiKey) {
+        toast.error(t('layers.needGeminiKey'));
+        window.dispatchEvent(new CustomEvent('nt:open-settings'));
+        return { error: t('layers.needGeminiKey') };
+      }
+      return runJob({
+        kind: 'layers',
+        prompt: t('layers.makeEditable'),
+        fullPrompt: buildLayeredDecomposePrompt(),
+        images: [source.blob],
+        params: { ...source.params, provider: 'gemini', model: 'nano-banana-3' },
+        parentId: source.id,
+        videoTitle: source.videoTitle,
+        apiKey,
+        batch: { shown: false },
+        layered: true,
+        refMaxSide: 2560,
+      });
     },
 
     cancelJob: (id) => {

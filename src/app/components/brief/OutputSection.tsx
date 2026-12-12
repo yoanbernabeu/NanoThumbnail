@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Section } from '../Section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Switch } from '../ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { useSettings } from '../../stores/settings';
 import { useT } from '../../i18n';
@@ -32,6 +33,12 @@ export function OutputSection() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value="nano-banana-3" disabled={s.provider !== 'gemini'}>
+            {t('brief.model3')}{' '}
+            <span className="text-muted-foreground">
+              · {s.provider === 'gemini' ? t('brief.model3Hint') : t('brief.model3Unavailable')}
+            </span>
+          </SelectItem>
           <SelectItem value="nano-banana-pro">
             {t('brief.modelPro')} <span className="text-muted-foreground">· {t('brief.modelProHint')}</span>
           </SelectItem>
@@ -40,6 +47,23 @@ export function OutputSection() {
           </SelectItem>
         </SelectContent>
       </Select>
+      {s.model === 'nano-banana-3' && s.provider !== 'gemini' && (
+        <p className="text-xs text-muted-foreground">
+          {t('brief.model3')} · {t('brief.model3Unavailable')}
+        </p>
+      )}
+
+      {s.model === 'nano-banana-3' && s.provider === 'gemini' && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="layered" className="text-sm text-muted-foreground">
+              {t('brief.layered')}
+            </label>
+            <Switch id="layered" checked={s.layered} onCheckedChange={(layered) => s.set({ layered })} />
+          </div>
+          <p className="text-xs text-muted-foreground">{t('brief.layeredHint')}</p>
+        </div>
+      )}
 
       <Row label={t('brief.ratio')}>
         <ToggleGroup type="single" size="sm" variant="outline" value={s.aspectRatio} onValueChange={(v) => v && s.set({ aspectRatio: v as AspectRatio })}>

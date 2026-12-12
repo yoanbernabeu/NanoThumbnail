@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ArrowUp, BarChart3, GitBranch, Loader2, Sparkles, SquareDashedMousePointer, Wand2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUp, BarChart3, GitBranch, Layers, Loader2, Sparkles, SquareDashedMousePointer, Wand2 } from 'lucide-react';
+import { LayersPanel } from '../editor/LayersPanel';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { ScrollArea } from '../ui/scroll-area';
@@ -125,7 +126,12 @@ function EditTab({ gen, onEdited }: { gen: Generation; onEdited?: () => void }) 
 export function IteratePanel({ onEdited }: { onEdited?: () => void }) {
   const t = useT();
   const gen = useWorkspace(selectedGeneration);
-  const [tab, setTab] = useState('edit');
+  const layered = !!gen?.doc;
+  const [tab, setTab] = useState(layered ? 'layers' : 'edit');
+  // Layered images open on their layers; flat ones can't show that tab.
+  useEffect(() => {
+    setTab((current) => (layered ? 'layers' : current === 'layers' ? 'edit' : current));
+  }, [layered, gen?.id]);
 
   if (!gen) {
     return <div className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">{t('iterate.noImage')}</div>;
@@ -135,6 +141,11 @@ export function IteratePanel({ onEdited }: { onEdited?: () => void }) {
     <Tabs value={tab} onValueChange={setTab} className="flex h-full flex-col gap-0">
       <div className="border-b px-3 py-2">
         <TabsList className="w-full">
+          {layered && (
+            <TabsTrigger value="layers" className="gap-1.5">
+              <Layers /> {t('layers.tab')}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="edit" className="gap-1.5">
             <Wand2 /> {t('iterate.edit')}
           </TabsTrigger>
@@ -144,6 +155,11 @@ export function IteratePanel({ onEdited }: { onEdited?: () => void }) {
           </TabsTrigger>
         </TabsList>
       </div>
+      {layered && (
+        <TabsContent value="layers" className="min-h-0 flex-1">
+          <LayersPanel />
+        </TabsContent>
+      )}
       <TabsContent value="edit" className="min-h-0 flex-1">
         <EditTab gen={gen} onEdited={onEdited} />
       </TabsContent>

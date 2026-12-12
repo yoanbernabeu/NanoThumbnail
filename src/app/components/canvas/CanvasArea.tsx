@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   Brush,
   Copy,
@@ -19,6 +19,7 @@ import {
   SquarePlay,
   AlertCircle,
   Wand2,
+  Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
@@ -42,6 +43,9 @@ import { useT } from '../../i18n';
 import type { Generation } from '../../lib/types';
 import { cn } from '../../lib/utils';
 
+// Konva + fonts only load once a layered image is opened.
+const LayerStage = lazy(() => import('../editor/LayerStage'));
+
 function IconTip({ label, children }: { label: string; children: React.ReactElement }) {
   return (
     <Tooltip>
@@ -64,7 +68,7 @@ function JobChip({ job }: { job: Job }) {
     >
       {failed ? <AlertCircle className="size-3.5" /> : <Loader2 className="size-3.5 animate-spin text-primary" />}
       <span className="max-w-64 truncate">
-        {failed ? job.error || t('canvas.failed') : `${job.kind === 'generate' ? t('brief.generating') : t('iterate.edit')} ${t('common.seconds', { n: Math.round(job.elapsed / 1000) })}`}
+        {failed ? job.error || t('canvas.failed') : `${job.kind === 'generate' ? t('brief.generating') : job.kind === 'layers' ? t('layers.makeEditable') : t('iterate.edit')} ${t('common.seconds', { n: Math.round(job.elapsed / 1000) })}`}
       </span>
       <Button
         variant="ghost"
@@ -124,9 +128,18 @@ function ImageView({ gen, tool, brushSize, clearSignal }: { gen: Generation; too
 
 function ImageActions({ gen }: { gen: Generation }) {
   const t = useT();
-  const { toggleFavorite, removeGeneration, addRef, saveToLibrary, reuse } = useWorkspace();
+  const { toggleFavorite, removeGeneration, addRef, saveToLibrary, reuse, makeEditable, jobs } = useWorkspace();
+  const decomposing = jobs.some((j) => j.status === 'running' && j.kind === 'layers' && j.parentId === gen.id);
   return (
     <>
+      {!gen.doc && (
+        <IconTip label={t('layers.makeEditableHint')}>
+          <Button variant="outline" size="xs" className="mr-1" disabled={decomposing} onClick={() => makeEditable(gen.id)}>
+            {decomposing ? <Loader2 className="animate-spin" /> : <Layers />}
+            <span className="hidden md:inline">{t('layers.makeEditable')}</span>
+          </Button>
+        </IconTip>
+      )}
       <IconTip label={gen.favorite ? t('canvas.unfavorite') : t('canvas.favorite')}>
         <Button variant="ghost" size="icon-sm" onClick={() => toggleFavorite(gen.id)} aria-pressed={!!gen.favorite}>
           <Star className={cn(gen.favorite && 'fill-amber-400 text-amber-400')} />
@@ -213,11 +226,13 @@ export function CanvasArea({ onDescribeRegion }: { onDescribeRegion?: () => void
                 <ScanLine />
               </Toggle>
             </IconTip>
-            <IconTip label={`${t('canvas.maskTool')} (M)`}>
-              <Toggle size="sm" pressed={ws.maskMode} onPressedChange={ws.setMaskMode} aria-label={t('canvas.maskTool')}>
-                <Wand2 />
-              </Toggle>
-            </IconTip>
+            {!gen.doc && (
+              <IconTip label={`${t('canvas.maskTool')} (M)`}>
+                <Toggle size="sm" pressed={ws.maskMode} onPressedChange={ws.setMaskMode} aria-label={t('canvas.maskTool')}>
+                  <Wand2 />
+                </Toggle>
+              </IconTip>
+            )}
           </>
         )}
 
@@ -265,6 +280,10 @@ export function CanvasArea({ onDescribeRegion }: { onDescribeRegion?: () => void
           <CompareView />
         ) : ws.view === 'feed' && gen ? (
           <FeedPreview generation={gen} />
+        ) : gen?.doc ? (
+          <Suspense fallback={<ImageView gen={gen} tool={tool} brushSize={brushSize} clearSignal={clearSignal} />}>
+            <LayerStage gen={gen as Generation & { doc: NonNullable<Generation['doc']> }} />
+          </Suspense>
         ) : gen ? (
           <ImageView gen={gen} tool={tool} brushSize={brushSize} clearSignal={clearSignal} />
         ) : (
